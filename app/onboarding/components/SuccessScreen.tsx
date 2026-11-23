@@ -3,7 +3,12 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { CheckCircle, Copy, ArrowLeft } from "lucide-react";
-import { Emoji } from "emoji-picker-react";
+import dynamic from "next/dynamic";
+
+const EmojiComponent = dynamic(
+  () => import("emoji-picker-react").then((mod) => mod.Emoji),
+  { ssr: false },
+);
 
 export function SuccessScreen({ slug }: { slug: string }) {
   const domain = process.env.NEXT_PUBLIC_APP_DOMAIN || "mahalli.lb";
@@ -28,7 +33,7 @@ export function SuccessScreen({ slug }: { slug: string }) {
           {/* Title */}
           <h1 className="text-3xl md:text-4xl text-green-600 mb-4 flex items-center justify-center gap-3 leading-tight">
             متجرك صار جاهز للعمل
-            <Emoji unified="1f389" size={36} />
+            <EmojiComponent unified="1f389" size={36} />
           </h1>
           <p className="text-gray-600 text-base leading-relaxed mb-8 px-2">
             مبروك! خطوتك الأولى في التجارة الإلكترونية تمت بنجاح. عشان تبدأ صح

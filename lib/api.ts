@@ -378,6 +378,8 @@ export interface HeroBannerFormData {
   image: string;
   active?: boolean;
   order?: number;
+  title?: string | null;
+  subtitle?: string | null;
 }
 
 export async function getHeroBanners(storeId: string): Promise<HeroBanner[]> {
@@ -410,6 +412,8 @@ export async function createHeroBanner(
       image: form.image,
       active: form.active !== false,
       order: form.order || 0,
+      title: form.title || null,
+      subtitle: form.subtitle || null,
     }),
   });
 

@@ -1,4 +1,4 @@
-export const revalidate = 3600;
+export const revalidate = 0;
 
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -37,6 +37,20 @@ export default async function StorePage({
 
   // Cast settings to any to bypass the restricted type inference
   const storeSettings = actualSettings as any;
+  const { data: heroSection } = await supabaseAdmin
+    .from("store_sections")
+    .select("variant, config")
+    .eq("store_id", actualStore.id)
+    .eq("section_type", "hero")
+    .eq("is_active", true)
+    .single();
+
+  const { data: heroBanners } = await supabaseAdmin
+    .from("hero_banners")
+    .select("id, image, title, subtitle, active, order")
+    .eq("store_id", actualStore.id)
+    .eq("active", true)
+    .order("order", { ascending: true });
 
   const { data: categoriesRaw } = await supabaseAdmin
     .from("categories")
@@ -100,7 +114,11 @@ export default async function StorePage({
   return (
     <main className="min-h-screen bg-brand-white flex flex-col gap-10 pb-16 relative">
       <div className="w-full">
-        <HeroSection storeId={(actualStore as any).id} lang={lang} />
+        <HeroSection
+          banners={heroBanners || []}
+          variant={heroSection?.variant || "carousel"}
+          lang={lang}
+        />{" "}
       </div>
 
       <CategorySection
@@ -113,7 +131,6 @@ export default async function StorePage({
         }
         initialCategories={categories}
       />
-
       <div className="w-full flex flex-col gap-10">
         <Suspense
           fallback={

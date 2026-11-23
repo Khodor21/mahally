@@ -300,7 +300,12 @@ export default function ProductFormModal({
 
     if (form.variantGroups && form.variantGroups.length > 0) {
       for (const group of form.variantGroups) {
-        if (group.type === "select" && group.allowStock) {
+        if (
+          (group.type === "select" ||
+            group.type === "size" ||
+            group.type === "color") &&
+          group.allowStock
+        ) {
           const groupTotalStock = group.options.reduce(
             (sum: number, opt: any) => {
               const optStock = parseInt(opt.stock);
@@ -443,6 +448,7 @@ export default function ProductFormModal({
       id: crypto.randomUUID?.() || Date.now().toString(),
       title: "",
       type: "select",
+
       allowPrice: true,
       allowStock: true,
       options: [
@@ -983,6 +989,10 @@ export default function ProductFormModal({
                               {dir === "rtl" ? "خيار" : "option"}
                               {group.type === "text" &&
                                 ` • ${dir === "rtl" ? "نص حر" : "Free text"}`}
+                              {group.type === "color" &&
+                                ` • ${dir === "rtl" ? "ألوان" : "Colors"}`}
+                              {group.type === "size" &&
+                                ` • ${dir === "rtl" ? "مقاسات" : "Sizes"}`}
                             </p>
                           </div>
                         </div>
@@ -1029,7 +1039,9 @@ export default function ProductFormModal({
                                 {dir === "rtl" ? "نوع الخيار" : "Option Type"}
                               </label>
                               <div className="flex rounded-lg border border-[rgb(207_195_223)] overflow-hidden">
-                                {(["select", "text"] as const).map((t) => (
+                                {(
+                                  ["select", "text", "size", "color"] as const
+                                ).map((t) => (
                                   <button
                                     key={t}
                                     type="button"
@@ -1046,9 +1058,17 @@ export default function ProductFormModal({
                                       ? dir === "rtl"
                                         ? "خيارات محددة"
                                         : "Options"
-                                      : dir === "rtl"
-                                        ? "نص حر"
-                                        : "Free Text"}
+                                      : t === "text"
+                                        ? dir === "rtl"
+                                          ? "نص حر"
+                                          : "Free Text"
+                                        : t === "size"
+                                          ? dir === "rtl"
+                                            ? "مقاسات"
+                                            : "Sizes"
+                                          : dir === "rtl"
+                                            ? "ألوان"
+                                            : "Colors"}
                                   </button>
                                 ))}
                               </div>
@@ -1111,7 +1131,7 @@ export default function ProductFormModal({
                               <label className="text-xs font-bold text-[rgb(60_28_84)] uppercase">
                                 {dir === "rtl" ? "الخيارات" : "Options"}
                               </label>
-                              {group.type === "select" && (
+                              {group.type !== "text" && (
                                 <button
                                   type="button"
                                   onClick={() => addVariantOption(group.id)}
@@ -1141,13 +1161,21 @@ export default function ProductFormModal({
                                       )
                                     }
                                     placeholder={
-                                      dir === "rtl"
-                                        ? "مثال: 100ml، أحمر، John Doe"
-                                        : "e.g., 100ml, Red, John Doe"
+                                      group.type === "color"
+                                        ? dir === "rtl"
+                                          ? "اسم اللون — مثال: أزرق"
+                                          : "Color name — e.g. Blue"
+                                        : group.type === "size"
+                                          ? dir === "rtl"
+                                            ? "مثال: S، M، L، XL"
+                                            : "e.g. S, M, L, XL"
+                                          : dir === "rtl"
+                                            ? "مثال: 100ml، أحمر، John Doe"
+                                            : "e.g., 100ml, Red, John Doe"
                                     }
                                     className="flex-1 px-3 py-2 rounded-lg border border-[rgb(207_195_223)] bg-white text-sm outline-none focus:border-[rgb(60_28_84)] focus:ring-1 focus:ring-[rgb(60_28_84)]/50 transition-all"
                                   />
-                                  {(group.type === "select" ||
+                                  {(group.type !== "text" ||
                                     group.options.length > 1) && (
                                     <button
                                       type="button"
@@ -1160,33 +1188,35 @@ export default function ProductFormModal({
                                     </button>
                                   )}
                                 </div>
-
-                                {group.type === "select" &&
+                                {(group.type === "select" ||
+                                  group.type === "size" ||
+                                  group.type === "color") &&
                                   (group.allowPrice || group.allowStock) && (
                                     <div className="flex gap-2">
-                                      {group.allowPrice && (
-                                        <input
-                                          type="number"
-                                          step="0.01"
-                                          value={option.price ?? ""}
-                                          onChange={(e) =>
-                                            updateVariantOption(
-                                              group.id,
-                                              option.id,
-                                              "price",
-                                              e.target.value
-                                                ? parseFloat(e.target.value)
-                                                : undefined,
-                                            )
-                                          }
-                                          placeholder={
-                                            dir === "rtl"
-                                              ? "السعر (اختياري)"
-                                              : "Price (opt)"
-                                          }
-                                          className="flex-1 px-3 py-2 rounded-lg border border-[rgb(207_195_223)] bg-white text-sm outline-none focus:border-[rgb(60_28_84)] focus:ring-1 focus:ring-[rgb(60_28_84)]/50 transition-all"
-                                        />
-                                      )}
+                                      {group.allowPrice &&
+                                        group.type === "select" && (
+                                          <input
+                                            type="number"
+                                            step="0.01"
+                                            value={option.price ?? ""}
+                                            onChange={(e) =>
+                                              updateVariantOption(
+                                                group.id,
+                                                option.id,
+                                                "price",
+                                                e.target.value
+                                                  ? parseFloat(e.target.value)
+                                                  : undefined,
+                                              )
+                                            }
+                                            placeholder={
+                                              dir === "rtl"
+                                                ? "السعر (اختياري)"
+                                                : "Price (opt)"
+                                            }
+                                            className="flex-1 px-3 py-2 rounded-lg border border-[rgb(207_195_223)] bg-white text-sm outline-none focus:border-[rgb(60_28_84)] focus:ring-1 focus:ring-[rgb(60_28_84)]/50 transition-all"
+                                          />
+                                        )}
                                       {group.allowStock && (
                                         <input
                                           type="number"
@@ -1211,6 +1241,29 @@ export default function ProductFormModal({
                                       )}
                                     </div>
                                   )}
+                                {group.type === "color" && (
+                                  <input
+                                    type="color"
+                                    value={option.meta?.hex ?? "#000000"}
+                                    onChange={(e) =>
+                                      updateVariantOption(
+                                        group.id,
+                                        option.id,
+                                        "meta",
+                                        {
+                                          ...(option.meta ?? {}),
+                                          hex: e.target.value,
+                                        },
+                                      )
+                                    }
+                                    className="w-10 h-10 rounded-lg border border-[rgb(207_195_223)] cursor-pointer p-0.5 bg-white shrink-0"
+                                    title={
+                                      dir === "rtl"
+                                        ? "اختر اللون"
+                                        : "Pick color"
+                                    }
+                                  />
+                                )}
                               </div>
                             ))}
                           </div>

@@ -4,8 +4,12 @@ import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search, ChevronDown } from "lucide-react";
 import ProductCard from "../../components/landing/ProductCard";
-import { Emoji } from "emoji-picker-react";
+import dynamic from "next/dynamic";
 
+const EmojiComponent = dynamic(
+  () => import("emoji-picker-react").then((mod) => mod.Emoji),
+  { ssr: false },
+);
 // --- Types ---
 export interface BackendProduct {
   id: string;
@@ -298,7 +302,7 @@ export default function SectionPageClient({
 
         {sectionData.products.length === 0 ? (
           <div className="flex items-center gap-1 justify-center pt-32 text-black">
-            <Emoji unified="1f4e6" size={24} />
+            <EmojiComponent unified="1f4e6" size={24} />
             <p className="text font-medium">{t.emptyState}</p>
           </div>
         ) : filteredProducts.length === 0 ? (

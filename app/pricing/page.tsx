@@ -2,7 +2,12 @@
 
 import { useState, useEffect } from "react";
 import { Check, X, Zap, HelpCircle, Building2, Timer } from "lucide-react";
-import { Emoji } from "emoji-picker-react";
+import dynamic from "next/dynamic";
+
+const EmojiComponent = dynamic(
+  () => import("emoji-picker-react").then((mod) => mod.Emoji),
+  { ssr: false },
+);
 import Navbar from "../../components/Navbar";
 import WhatsAppFloat from "../../components/WhatsAppFloat";
 import ScrollToTop from "../../components/ScrollToTop";
@@ -460,17 +465,17 @@ export default function Pricing() {
         <div className="flex justify-center mt-8 md:mt-10">
           <div className="flex flex-wrap items-center justify-center gap-x-5 md:gap-x-8 gap-y-3 md:gap-y-4 rounded-[20px] md:rounded-[24px] border border-brand-light bg-brand-white px-5 md:px-8 py-4 md:py-5 shadow-sm max-w-full">
             <div className="flex items-center gap-2 md:gap-2.5 text-brand-dark/80 text-[12px] md:text-sm font-semibold">
-              <Emoji unified="1f512" size={16} />
+              <EmojiComponent unified="1f512" size={16} />
               <span>SSL مجاني</span>
             </div>
 
             <div className="flex items-center gap-2 md:gap-2.5 text-brand-dark/80 text-[12px] md:text-sm font-semibold">
-              <Emoji unified="1f4be" size={16} />
+              <EmojiComponent unified="1f4be" size={16} />
               <span>نسخ احتياطي يومي</span>
             </div>
 
             <div className="flex items-center gap-2 md:gap-2.5 text-brand-dark/80 text-[12px] md:text-sm font-semibold">
-              <Emoji unified="1f504" size={16} />
+              <EmojiComponent unified="1f504" size={16} />
               <span>تحديثات مجانية</span>
             </div>
           </div>

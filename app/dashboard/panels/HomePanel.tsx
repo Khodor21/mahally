@@ -27,7 +27,12 @@ import {
   useVisitors,
 } from "@/hooks/useApi";
 import type { NavItem, StoreData } from "../types";
-import { Emoji } from "emoji-picker-react";
+import dynamic from "next/dynamic";
+
+const EmojiComponent = dynamic(
+  () => import("emoji-picker-react").then((mod) => mod.Emoji),
+  { ssr: false },
+);
 
 const statusColors: Record<string, string> = {
   completed: "bg-emerald-100 text-emerald-700",
@@ -104,8 +109,6 @@ export default function HomePanel({ setActiveNav, store }: HomePanelProps) {
         "bg-[rgb(244_242_245)] text-[rgb(60_28_84)] hover:bg-[rgb(207_195_223)]",
     },
   ];
-
-  
 
   const stats = useMemo(() => {
     const now = new Date();
@@ -208,7 +211,7 @@ export default function HomePanel({ setActiveNav, store }: HomePanelProps) {
             {tr.welcomeBack || "مرحبا"}{" "}
             {store.admin_name?.split(" ")[0] || "المالك"}
           </h3>{" "}
-          <Emoji unified="1f44b" size={24} />
+          <EmojiComponent unified="1f44b" size={24} />
         </div>
         <p className="text-[rgb(60_28_84)]/50 text-xs md:text-sm mt-0.5 font-regular">
           {tr.overviewDesc || "إليك ملخص نشاط متجرك اليوم"}

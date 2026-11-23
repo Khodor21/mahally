@@ -5,16 +5,21 @@ export interface VariantOption {
   value: string; // e.g., "100ml", "Red", "John Doe", "2024"
   price?: number; // Optional: price override for this option
   stock?: number; // Optional: stock for this option
+  meta?: {
+    // ← جديد
+    hex?: string;
+    sizeLabel?: string;
+  };
 }
 
 export interface VariantGroup {
   id: string;
   title: string; // e.g., "Volume", "Color", "Author", "Year"
   description?: string; // Optional help text for admins
-  type: "select" | "text"; // "select" = fixed options, "text" = free-form input
   allowPrice: boolean; // Whether to show price input for options
   allowStock: boolean; // Whether to track stock per option
   options: VariantOption[];
+  type: "select" | "text" | "size" | "color"; // ← أضف size و color
 }
 
 export interface ProductReview {
@@ -214,16 +219,6 @@ export interface StoreData {
   category_display_style?: "grid" | "list";
 }
 
-export interface HeroBanner {
-  id: string;
-  store_id?: string;
-  image: string;
-  active: boolean;
-  order: number;
-  created_at?: string;
-  updated_at?: string;
-}
-
 export interface Feature {
   id: number;
   store_id: string;
@@ -287,6 +282,20 @@ export interface HeroBannerFormData {
   image?: string;
   active?: boolean;
   order?: number;
+  title?: string | null;
+  subtitle?: string | null;
+}
+
+export interface HeroBanner {
+  id: string;
+  store_id?: string;
+  image: string;
+  active: boolean;
+  order: number;
+  title?: string | null;
+  subtitle?: string | null;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export type NavItem =

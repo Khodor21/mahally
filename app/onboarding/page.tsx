@@ -11,7 +11,12 @@ import {
   ArrowLeft,
   ArrowRight,
 } from "lucide-react";
-import { Emoji } from "emoji-picker-react";
+import dynamic from "next/dynamic";
+
+const EmojiComponent = dynamic(
+  () => import("emoji-picker-react").then((mod) => mod.Emoji),
+  { ssr: false },
+);
 
 import {
   STORE_TYPES,
@@ -268,7 +273,7 @@ export default function OnboardingPage() {
                     style={{ fontFamily: "Lalezar, cursive" }}
                   >
                     ابدأ متجرك اليوم
-                    <Emoji unified="1f440" size={38} />
+                    <EmojiComponent unified="1f440" size={38} />
                   </h1>
                   <p className="text-[#777] text-center font-regular text-sm leading-[1.9]">
                     مع محلي، حوّل فكرتك إلى متجر إلكتروني ناجح بسهولة وثقة.
@@ -432,7 +437,7 @@ export default function OnboardingPage() {
                               "flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-lg transition-all duration-200",
                             ].join(" ")}
                           >
-                            <Emoji unified={t.unified} size={20} />
+                            <EmojiComponent unified={t.unified} size={20} />
                           </span>
                           <span
                             className={[
@@ -494,7 +499,7 @@ export default function OnboardingPage() {
                           {/* Icon + Text */}
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-0.5">
-                              <Emoji unified={pm.icon} size={18} />
+                              <EmojiComponent unified={pm.icon} size={18} />
                               <h3 className="font-semibold text-brand-dark">
                                 {pm.label}
                               </h3>

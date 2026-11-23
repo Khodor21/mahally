@@ -29,12 +29,15 @@ export interface VariantOption {
   value: string;
   price?: number;
   stock?: number;
+  meta?: {
+    hex?: string;
+  };
 }
 
 export interface VariantGroup {
   id: string;
   title: string;
-  type: "select" | "text";
+  type: "select" | "text" | "color" | "size";
   allowPrice: boolean;
   allowStock: boolean;
   options: VariantOption[];
@@ -214,6 +217,36 @@ export default function ProductClientUI({
   const [selectedVariants, setSelectedVariants] = useState<SelectedVariants>(
     {},
   );
+  // after selectedVariants state
+  const [showSizeCalc, setShowSizeCalc] = useState(false);
+  const [calcHeight, setCalcHeight] = useState("");
+  const [calcWeight, setCalcWeight] = useState("");
+  const [calcFit, setCalcFit] = useState<"regular" | "relaxed" | "slim">(
+    "regular",
+  );
+
+  const recommendedSize = useMemo(() => {
+    const h = parseFloat(calcHeight);
+    const w = parseFloat(calcWeight);
+    if (!h || !w || h < 100 || w < 30) return null;
+    const bmi = w / (h / 100) ** 2;
+    const sizes = ["XS", "S", "M", "L", "XL", "XXL"];
+    let idx =
+      bmi < 18.5
+        ? 0
+        : bmi < 21
+          ? 1
+          : bmi < 24
+            ? 2
+            : bmi < 27
+              ? 3
+              : bmi < 31
+                ? 4
+                : 5;
+    if (calcFit === "relaxed" && idx < 5) idx++;
+    if (calcFit === "slim" && idx > 0) idx--;
+    return sizes[idx];
+  }, [calcHeight, calcWeight, calcFit]);
 
   // Initialize: prefer first in-stock option per group
   useEffect(() => {
@@ -701,9 +734,56 @@ export default function ProductClientUI({
                           <label className="font-medium text-gray-800 mb-2.5 block">
                             {group.title}
                           </label>
-
                           {/* Select Type (Chip Buttons) */}
-                          {group.type === "select" ? (
+                          {group.type === "color" ? (
+                            <div className="flex flex-wrap gap-2.5">
+                              {group.options.map((option) => {
+                                const isOos =
+                                  group.allowStock && (option.stock ?? 0) === 0;
+                                const isSelected =
+                                  selectedVariants[group.id]?.id === option.id;
+                                return (
+                                  <button
+                                    key={option.id}
+                                    onClick={() =>
+                                      !isOos &&
+                                      handleVariantOptionChange(
+                                        group.id,
+                                        option,
+                                      )
+                                    }
+                                    disabled={isOos}
+                                    title={option.value}
+                                    className={`w-8 h-8 rounded-full border-2 transition-all relative ${
+                                      isOos
+                                        ? "opacity-30 cursor-not-allowed"
+                                        : "cursor-pointer hover:scale-110"
+                                    } ${isSelected ? "border-brand-primary scale-110" : "border-transparent"}`}
+                                    style={{
+                                      backgroundColor:
+                                        option.meta?.hex ?? "#ccc",
+                                    }}
+                                  >
+                                    {isSelected && (
+                                      <span className="absolute inset-0 flex items-center justify-center">
+                                        <CheckCircle2 className="w-4 h-4 text-white drop-shadow" />
+                                      </span>
+                                    )}
+                                    {isOos && (
+                                      <span className="absolute inset-0 flex items-center justify-center">
+                                        <X className="w-3 h-3 text-white/70" />
+                                      </span>
+                                    )}
+                                  </button>
+                                );
+                              })}
+                              {selectedVariants[group.id] && (
+                                <span className="self-center text-xs text-gray-500 font-medium">
+                                  {selectedVariants[group.id].value}
+                                </span>
+                              )}
+                            </div>
+                          ) : group.type === "size" ? (
                             <>
                               <div className="flex flex-wrap gap-2">
                                 {group.options.map((option) => {
@@ -713,7 +793,277 @@ export default function ProductClientUI({
                                   const isSelected =
                                     selectedVariants[group.id]?.id ===
                                     option.id;
+                                  const isRecommended =
+                                    recommendedSize === option.value;
+                                  return (
+                                    <button
+                                      key={option.id}
+                                      onClick={() =>
+                                        !isOos &&
+                                        handleVariantOptionChange(
+                                          group.id,
+                                          option,
+                                        )
+                                      }
+                                      disabled={isOos}
+                                      className={`relative px-3 py-1.5 border-2 rounded text-sm font-medium transition-colors ${
+                                        isOos
+                                          ? "border-gray-100 bg-gray-50 text-gray-300 cursor-not-allowed line-through"
+                                          : isSelected
+                                            ? "border-brand-primary bg-[rgb(244_242_245)] text-brand-primary"
+                                            : "border-gray-200 text-gray-600 hover:border-gray-300"
+                                      }`}
+                                    >
+                                      {option.value}
+                                      {isRecommended && !isOos && (
+                                        <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-brand-primary rounded-full flex items-center justify-center">
+                                          <CheckCircle2 className="w-2.5 h-2.5 text-white" />
+                                        </span>
+                                      )}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                              {/* Size Calculator Toggle */}
+                              <button
+                                type="button"
+                                onClick={() => setShowSizeCalc((v) => !v)}
+                                className="mt-2 text-xs text-brand-primary font-medium flex items-center gap-1 hover:underline"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                {lang === "ar" ? "احسب مقاسك" : "Find my size"}
+                              </button>
 
+                              {showSizeCalc && (
+                                <div
+                                  className="fixed inset-0 z-[1001] flex items-end md:items-center justify-center bg-black/40 backdrop-blur-sm"
+                                  onClick={() => setShowSizeCalc(false)}
+                                >
+                                  <div
+                                    className="bg-white w-full md:max-w-sm rounded-t-3xl md:rounded-2xl shadow-2xl overflow-hidden mb-0 md:mb-0"
+                                    style={{
+                                      paddingBottom:
+                                        "env(safe-area-inset-bottom, 0px)",
+                                    }}
+                                    dir={dir}
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    {/* Header */}
+                                    <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+                                      <div>
+                                        <h3 className="font-bold text-gray-900 text-base">
+                                          {lang === "ar"
+                                            ? "احسب مقاسك"
+                                            : "Find Your Size"}
+                                        </h3>
+                                        <p className="text-xs text-gray-400 mt-0.5">
+                                          {lang === "ar"
+                                            ? "أدخل قياساتك للحصول على المقاس المناسب"
+                                            : "Enter your measurements to get the right fit"}
+                                        </p>
+                                      </div>
+                                      <button
+                                        onClick={() => setShowSizeCalc(false)}
+                                        className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
+                                      >
+                                        <X className="w-4 h-4 text-gray-600" />
+                                      </button>
+                                    </div>
+
+                                    <div className="px-5 py-5 space-y-5">
+                                      {/* Fit preference */}
+                                      <div>
+                                        <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 block">
+                                          {lang === "ar"
+                                            ? "الـ Fit المفضّل"
+                                            : "Preferred Fit"}
+                                        </label>
+                                        <div className="grid grid-cols-3 gap-2">
+                                          {(
+                                            [
+                                              "regular",
+                                              "relaxed",
+                                              "slim",
+                                            ] as const
+                                          ).map((f) => (
+                                            <button
+                                              key={f}
+                                              type="button"
+                                              onClick={() => setCalcFit(f)}
+                                              className={`py-2.5 rounded-xl text-xs font-semibold border-2 transition-all ${
+                                                calcFit === f
+                                                  ? "border-brand-primary bg-[rgb(244_242_245)] text-brand-primary"
+                                                  : "border-gray-100 text-gray-500 hover:border-gray-200"
+                                              }`}
+                                            >
+                                              {f === "regular"
+                                                ? lang === "ar"
+                                                  ? "عادي"
+                                                  : "Regular"
+                                                : f === "relaxed"
+                                                  ? lang === "ar"
+                                                    ? "واسع"
+                                                    : "Relaxed"
+                                                  : lang === "ar"
+                                                    ? "ضيق"
+                                                    : "Slim"}
+                                            </button>
+                                          ))}
+                                        </div>
+                                      </div>
+
+                                      {/* Height & Weight */}
+                                      <div>
+                                        <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 block">
+                                          {lang === "ar"
+                                            ? "الطول والوزن"
+                                            : "Height & Weight"}
+                                        </label>
+                                        <div className="grid grid-cols-2 gap-3">
+                                          <div>
+                                            <label className="text-[11px] text-gray-400 mb-1.5 block">
+                                              {lang === "ar"
+                                                ? "الطول"
+                                                : "Height"}
+                                            </label>
+                                            <div className="relative">
+                                              <input
+                                                type="number"
+                                                value={calcHeight}
+                                                onChange={(e) =>
+                                                  setCalcHeight(e.target.value)
+                                                }
+                                                placeholder="175cm"
+                                                className="w-full px-3 py-2.5 text-sm font-normal border border-gray-200 rounded-xl outline-none focus:border-brand-primary pr-10 placeholder:text-sm placeholder:font-normal placeholder:text-gray-300"
+                                              />
+                                              {/* <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">
+                                                cm
+                                              </span> */}
+                                            </div>
+                                          </div>
+                                          <div>
+                                            <label className="text-[11px] text-gray-400 mb-1.5 block">
+                                              {lang === "ar"
+                                                ? "الوزن"
+                                                : "Weight"}
+                                            </label>
+                                            <div className="relative">
+                                              <input
+                                                type="number"
+                                                value={calcWeight}
+                                                onChange={(e) =>
+                                                  setCalcWeight(e.target.value)
+                                                }
+                                                placeholder="70Kg"
+                                                className="w-full px-3 py-2.5 text-sm font-normal border border-gray-200 rounded-xl outline-none focus:border-brand-primary pr-10 placeholder:text-sm placeholder:font-normal placeholder:text-gray-300"
+                                              />
+                                              {/* <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">
+                                                kg
+                                              </span> */}
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+
+                                      {/* Result */}
+                                      {recommendedSize ? (
+                                        <div className="bg-[rgb(244_242_245)] rounded-2xl p-4">
+                                          <div className="flex items-center justify-between mb-3">
+                                            <div>
+                                              <p className="text-xs text-gray-500">
+                                                {lang === "ar"
+                                                  ? "المقاس المقترح"
+                                                  : "Recommended size"}
+                                              </p>
+                                              <p className="text-3xl font-bold text-brand-primary mt-0.5">
+                                                {recommendedSize}
+                                              </p>
+                                            </div>
+                                            {/* Social proof */}
+                                            <div className="text-right">
+                                              <div className="flex justify-end gap-0.5 mb-1">
+                                                {[...Array(5)].map((_, i) => (
+                                                  <span
+                                                    key={i}
+                                                    className="text-yellow-400 text-xs"
+                                                  >
+                                                    ★
+                                                  </span>
+                                                ))}
+                                              </div>
+                                              <p className="text-[10px] text-gray-400">
+                                                {lang === "ar"
+                                                  ? "76% وافق مقاسهم"
+                                                  : "76% say it fits"}
+                                              </p>
+                                            </div>
+                                          </div>
+
+                                          {/* Check if size is available */}
+                                          {(() => {
+                                            const target = group.options.find(
+                                              (o) =>
+                                                o.value === recommendedSize &&
+                                                (!group.allowStock ||
+                                                  (o.stock ?? 0) > 0),
+                                            );
+                                            return target ? (
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  handleVariantOptionChange(
+                                                    group.id,
+                                                    target,
+                                                  );
+                                                  setShowSizeCalc(false);
+                                                }}
+                                                className="w-full py-3 bg-brand-primary text-white rounded-xl text-sm font-bold hover:opacity-90 transition-opacity"
+                                              >
+                                                {lang === "ar"
+                                                  ? `تطبيق المقاس ${recommendedSize}`
+                                                  : `Apply size ${recommendedSize}`}
+                                              </button>
+                                            ) : (
+                                              <div className="text-center py-2">
+                                                <p className="text-xs text-red-500 font-medium">
+                                                  {lang === "ar"
+                                                    ? `المقاس ${recommendedSize} غير متوفر حالياً`
+                                                    : `Size ${recommendedSize} is currently out of stock`}
+                                                </p>
+                                              </div>
+                                            );
+                                          })()}
+                                        </div>
+                                      ) : (
+                                        <div className="bg-gray-50 rounded-2xl p-4 text-center">
+                                          <p className="text-xs text-gray-400">
+                                            {lang === "ar"
+                                              ? "أدخل الطول والوزن لتظهر النتيجة"
+                                              : "Enter height and weight to see your size"}
+                                          </p>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+                              {selectedOptionIsOos && (
+                                <p className="mt-2 text-xs font-medium text-red-500 flex items-center gap-1.5 animate-in fade-in duration-200">
+                                  <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
+                                  {t.outOfStock}
+                                </p>
+                              )}
+                            </>
+                          ) : group.type === "select" ? (
+                            <>
+                              <div className="flex flex-wrap gap-2">
+                                {group.options.map((option) => {
+                                  const isOos =
+                                    group.allowStock &&
+                                    (option.stock ?? 0) === 0;
+                                  const isSelected =
+                                    selectedVariants[group.id]?.id ===
+                                    option.id;
                                   return (
                                     <button
                                       key={option.id}
@@ -743,8 +1093,6 @@ export default function ProductClientUI({
                                   );
                                 })}
                               </div>
-
-                              {/* Out-of-stock notice for selected option */}
                               {selectedOptionIsOos && (
                                 <p className="mt-2 text-xs font-medium text-red-500 flex items-center gap-1.5 animate-in fade-in duration-200">
                                   <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
@@ -753,7 +1101,6 @@ export default function ProductClientUI({
                               )}
                             </>
                           ) : (
-                            /* Text Type (Free Input) */
                             <input
                               type="text"
                               placeholder={`${t.selectOption}: ${group.title}`}

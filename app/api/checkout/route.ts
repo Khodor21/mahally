@@ -259,16 +259,20 @@ export async function PATCH(req: NextRequest) {
         .select("product_id, qty")
         .eq("order_id", orderId);
 
-      if (items?.length) {
-        await Promise.all(
-          items.map((item) =>
-            supabaseAdmin.rpc("increment_product_stock", {
-              p_product_id: item.product_id,
-              p_qty: item.qty,
-            }),
-          ),
-        );
-      }
+    if (items?.length) {
+  await Promise.all(
+    items.map((item) =>
+      supabaseAdmin.rpc("increment_product_stock", {
+        p_product_id: item.product_id,
+        p_qty: item.qty,
+      }),
+    ),
+  );
+
+  await supabaseAdmin.rpc("restore_variant_stock", {
+    p_order_id: orderId,
+  });
+}
     }
 
     // Wholesale fulfillment

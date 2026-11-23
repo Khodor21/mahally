@@ -1,7 +1,12 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Emoji } from "emoji-picker-react";
+import dynamic from "next/dynamic";
+
+const EmojiComponent = dynamic(
+  () => import("emoji-picker-react").then((mod) => mod.Emoji),
+  { ssr: false },
+);
 
 interface PolicyPageProps {
   type: "privacy" | "return-policy" | "shipping";
@@ -309,7 +314,7 @@ export default function PolicyPage({
           {sections.map((section: any, idx: number) => (
             <div key={idx}>
               <div className="flex items-center gap-2 mb-2">
-                <Emoji unified={section.emoji} size={20} />
+                <EmojiComponent unified={section.emoji} size={20} />
                 <h3 className="font-semibold text-gray-900">
                   {section.heading}
                 </h3>

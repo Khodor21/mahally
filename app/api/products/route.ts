@@ -12,7 +12,8 @@ function isValidVariantOption(option: any): boolean {
     typeof option.id === "string" &&
     typeof option.value === "string" &&
     (option.price === undefined || typeof option.price === "number") &&
-    (option.stock === undefined || typeof option.stock === "number")
+    (option.stock === undefined || typeof option.stock === "number") &&
+    (option.meta === undefined || typeof option.meta === "object")
   );
 }
 
@@ -21,7 +22,7 @@ function isValidVariantGroup(group: any): boolean {
     typeof group === "object" &&
     typeof group.id === "string" &&
     typeof group.title === "string" &&
-    ["select", "text"].includes(group.type) &&
+    ["select", "text", "size", "color"].includes(group.type) &&
     typeof group.allowPrice === "boolean" &&
     typeof group.allowStock === "boolean" &&
     Array.isArray(group.options) &&
@@ -271,7 +272,7 @@ export async function POST(req: Request) {
           {
             success: false,
             message:
-              "Invalid variant groups structure. Each group must have id, title, type (select|text), allowPrice, allowStock, and options array.",
+              "Invalid variant groups structure. Each group must have id, title, type (select|text|size|color), allowPrice, allowStock, and options array.",
           },
           { status: 400 },
         );

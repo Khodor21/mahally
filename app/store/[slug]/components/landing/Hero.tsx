@@ -7,46 +7,27 @@ import Image from "next/image";
 interface HeroBanner {
   id: string;
   image: string;
+  title: string | null;
+  subtitle: string | null;
   active: boolean;
   order: number;
 }
 
 interface HeroSectionProps {
-  storeId: string;
+  banners: HeroBanner[];
+  variant?: "carousel" | "overlay";
   lang?: "en" | "ar";
-  coverImage?: string;
 }
 
 export default function HeroSection({
-  storeId,
-  lang = "en",
-  coverImage,
+  banners,
+  variant = "carousel",
+  lang = "ar",
 }: HeroSectionProps) {
-  const [banners, setBanners] = useState<HeroBanner[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [loading, setLoading] = useState(true);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
 
   const dir = lang === "ar" ? "rtl" : "ltr";
-
-  useEffect(() => {
-    async function fetchBanners() {
-      try {
-        const res = await fetch(`/api/hero?storeId=${storeId}`);
-        const data = await res.json();
-
-        if (data.success && data.data.length > 0) {
-          setBanners(data.data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch hero banners:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchBanners();
-  }, [storeId]);
 
   useEffect(() => {
     if (!isAutoPlaying || banners.length <= 1) return;
@@ -73,16 +54,47 @@ export default function HeroSection({
     setIsAutoPlaying(false);
   };
 
-  if (loading) {
-    return (
-      <div className="w-full aspect-[2.2/1] md:aspect-[3/1] bg-gray-100 animate-pulse rounded-none md:rounded-xs" />
-    );
-  }
-
   // If API returned banners, use carousel (multi-banner mode)
   if (banners.length > 0) {
     const currentBanner = banners[currentIndex];
+    if (variant === "overlay") {
+      const banner = banners[0];
+      if (!banner) return null;
 
+      return (
+        <section
+          dir={dir}
+          className="relative w-full h-[80svh] md:h-[75svh] rounded-none overflow-hidden"
+        >
+          <Image
+            src={banner.image}
+            alt={banner.title || "Hero Banner"}
+            fill
+            className="object-cover object-center"
+            priority
+          />
+          <div className="absolute inset-0 bg-black/50" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center z-10">
+            {banner.title && (
+              <h1 className="text-white text-2xl md:text-4xl font-bold leading-snug">
+                {banner.title}
+              </h1>
+            )}
+            {banner.subtitle && (
+              <p className="text-white/80 text-sm md:text-lg">
+                {banner.subtitle}
+              </p>
+            )}
+            <a
+              href="/products"
+              className="mt-2 px-6 py-2.5 bg-white text-black text-sm font-medium rounded hover:bg-white/90 transition"
+            >
+              {lang === "ar" ? "تسوق الآن" : "Shop Now"}
+            </a>
+          </div>
+        </section>
+      );
+    }
     // Single banner from API
     if (banners.length === 1) {
       return (
@@ -170,23 +182,6 @@ export default function HeroSection({
             </button>
           ))}
         </div>
-      </section>
-    );
-  }
-
-  if (coverImage) {
-    return (
-      <section
-        dir={dir}
-        className="relative w-full aspect-[2.2/1] md:aspect-[3/1] rounded-none md:rounded-xs overflow-hidden bg-gray-50"
-      >
-        <Image
-          src={coverImage}
-          alt="Store Cover Image"
-          fill
-          className="object-cover object-center"
-          priority
-        />
       </section>
     );
   }

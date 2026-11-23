@@ -37,6 +37,8 @@ import {
   useHeroBanners,
   useHeroBannerCreate,
   useHeroBannerToggle,
+  useHeroVariant,
+  useHeroVariantUpdate,
 } from "@/hooks/useApi";
 import { useFeatures } from "@/hooks/useFeatures";
 
@@ -163,7 +165,11 @@ export default function SettingsPanel() {
 
   const storeId = store?.id || "";
 
-  const { data: bannersData, retry: refetchBanners } = useHeroBanners(storeId, {
+  const {
+    data: bannersData,
+    loading: bannersLoading,
+    retry: refetchBanners,
+  } = useHeroBanners(storeId, {
     skip: !storeId,
   });
   const banners = bannersData ?? [];
@@ -190,6 +196,8 @@ export default function SettingsPanel() {
     image: "",
     active: true,
     order: 1,
+    title: null,
+    subtitle: null,
   });
 
   const [isAddingFeature, setIsAddingFeature] = useState(false);
@@ -207,6 +215,22 @@ export default function SettingsPanel() {
     banner: null,
     loading: false,
   });
+
+  const { data: heroSectionData, loading: heroLoading } = useHeroVariant(
+    storeId,
+    { skip: !storeId },
+  );
+  const [heroVariantOverride, setHeroVariantOverride] = useState<
+    string | undefined
+  >(undefined);
+  const heroVariant = heroVariantOverride ?? heroSectionData?.variant;
+  const { execute: updateHeroVariant } = useHeroVariantUpdate();
+
+  const handleHeroVariantChange = async (variant: string) => {
+    setHeroVariantOverride(variant);
+    await updateHeroVariant(storeId, variant);
+    showToast(lang === "ar" ? "تم الحفظ!" : "Saved!", "success");
+  };
 
   const [activeTab, setActiveTab] = useState<
     "appearance" | "store" | "account" | "notifications" | "policies" | "faq"
@@ -300,10 +324,18 @@ export default function SettingsPanel() {
         image: newBanner.image || "",
         active: newBanner.active,
         order: newBanner.order,
+        title: newBanner.title || null,
+        subtitle: newBanner.subtitle || null,
       });
 
       setIsAddingBanner(false);
-      setNewBanner({ image: "", active: true, order: 1 });
+      setNewBanner({
+        image: "",
+        active: true,
+        order: 1,
+        title: "",
+        subtitle: "",
+      });
       showToast(
         lang === "ar"
           ? "تم نشر اللافتة بنجاح!"
@@ -634,6 +666,7 @@ export default function SettingsPanel() {
           banners={banners}
           expandedBanner={expandedBanner}
           setExpandedBanner={setExpandedBanner}
+          bannersLoading={bannersLoading || loading || !storeId}
           isUploadingBanner={isUploadingBanner}
           setIsUploadingBanner={setIsUploadingBanner}
           isAddingFeature={isAddingFeature}
@@ -651,6 +684,9 @@ export default function SettingsPanel() {
           showToast={showToast}
           setBannerConfirm={setBannerConfirm}
           isMiniPlan={isMiniPlan}
+          heroVariant={heroVariant}
+          onHeroVariantChange={handleHeroVariantChange}
+          heroVariantLoading={heroLoading}
         />
       )}
 

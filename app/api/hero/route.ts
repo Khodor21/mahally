@@ -62,8 +62,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const { image, active, order } = body;
-
+    const { image, active, order, title, subtitle } = body;
     // 3. Validation
     if (!image || image.trim() === "") {
       return NextResponse.json(
@@ -79,10 +78,12 @@ export async function POST(req: Request) {
     const { data, error } = await supabaseAdmin
       .from("hero_banners")
       .insert({
-        store_id: user.id, // Securely assigning the store_id from the session
+        store_id: user.id,
         image: image.trim(),
         active: active !== undefined ? active : true,
         order: parsedOrder,
+        title: title || null,
+        subtitle: subtitle || null,
       })
       .select()
       .single();

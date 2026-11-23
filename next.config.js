@@ -1,10 +1,12 @@
+const withBundleAnalyzer = require('@next/bundle-analyzer')({
+  enabled: process.env.ANALYZE === 'true',
+})
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
     loader: "custom",
     loaderFile: "./lib/imageLoader.ts",
-
-    // unoptimized: true,
     remotePatterns: [
       { protocol: "https", hostname: "placehold.co", pathname: "/**" },
       {
@@ -21,4 +23,4 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig;
+module.exports = withBundleAnalyzer(nextConfig);

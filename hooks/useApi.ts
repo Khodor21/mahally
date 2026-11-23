@@ -563,6 +563,44 @@ export function useStoreUpdate() {
 // HERO BANNERS
 // ============================================
 
+export function useHeroVariant(
+  storeId: string,
+  options: UseFetchOptions<{ variant: string }> = {},
+) {
+  return useFetch(
+    () =>
+      fetch(`/api/store-sections?storeId=${storeId}&type=hero`, {
+        cache: "no-store",
+      })
+        .then((r) => r.json())
+        .then((d) => (Array.isArray(d.data) ? d.data[0] : d.data)),
+    { ...options, skip: !storeId || options.skip },
+  );
+}
+
+export function useHeroVariantUpdate() {
+  const [loading, setLoading] = useState(false);
+
+  const execute = useCallback(async (storeId: string, variant: string) => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/store-sections", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ storeId, section_type: "hero", variant }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Failed to update");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  return { execute, loading };
+}
+
 export function useHeroBanners(
   storeId: string,
   options: UseFetchOptions<HeroBanner[]> = {},

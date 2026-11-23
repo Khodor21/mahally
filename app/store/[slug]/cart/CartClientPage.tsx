@@ -27,8 +27,12 @@ import EmptyState from "../components/EmptyState";
 import CartItemsList from "./components/CartItemsList";
 import OrderSummary from "./components/OrderSummary";
 import ShippingForm from "./components/ShippingForm";
-import { Emoji } from "emoji-picker-react";
+import dynamic from "next/dynamic";
 
+const EmojiComponent = dynamic(
+  () => import("emoji-picker-react").then((mod) => mod.Emoji),
+  { ssr: false },
+);
 const localTranslations = {
   ar: {
     home: "الرئيسية",
@@ -520,7 +524,7 @@ export default function CartClientPage({ store }: Props) {
             </div>
             <span className="text-lg font-bold text-gray-900 flex items-center justify-center text-center gap-1">
               {t.orderConfirmed}
-              <Emoji unified="1f389" size={22} />
+              <EmojiComponent unified="1f389" size={22} />
             </span>
 
             {store?.order_success_message && (

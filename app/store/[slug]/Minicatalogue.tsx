@@ -298,8 +298,7 @@ export default function MiniCatalogue({
       {/* HERO & LOGO SECTION */}
       <div className="relative w-full border-b border-gray-100">
         <div className="w-full">
-          <HeroSection storeId={storeId} lang={lang} coverImage={coverImage} />
-        </div>
+<HeroSection banners={[]} variant="carousel" lang={lang} />        </div>
 
         {/* Overlapping Logo */}
         {logoUrl && (

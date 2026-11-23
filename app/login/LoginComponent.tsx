@@ -5,7 +5,12 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2, AlertCircle, ArrowLeft } from "lucide-react";
-import { Emoji } from "emoji-picker-react"; // استيراد مكون الإيموجي
+import dynamic from "next/dynamic";
+
+const EmojiComponent = dynamic(
+  () => import("emoji-picker-react").then((mod) => mod.Emoji),
+  { ssr: false },
+);
 
 export default function LoginComponent() {
   const router = useRouter();
@@ -48,7 +53,7 @@ export default function LoginComponent() {
               style={{ fontFamily: "Lalezar, cursive" }}
             >
               أهلاً بعودتك
-              <Emoji unified="1f44b" size={38} /> 
+              <EmojiComponent unified="1f44b" size={38} />
             </h1>
 
             <p className="text-[#6B6B6B] text-center text-[15px] md:text-[16px] leading-[1.9] mb-8">

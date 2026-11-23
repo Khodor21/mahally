@@ -5,8 +5,12 @@ import { useRouter } from "next/navigation";
 import { useShop } from "@/app/store/context";
 import GiftCheckoutForm from "./GiftCheckoutForm";
 import { Loader2, CheckCircle2 } from "lucide-react";
-import { Emoji } from "emoji-picker-react";
+import dynamic from "next/dynamic";
 
+const EmojiComponent = dynamic(
+  () => import("emoji-picker-react").then((mod) => mod.Emoji),
+  { ssr: false },
+);
 type Props = {
   store: any;
   lang: "en" | "ar";
@@ -264,7 +268,7 @@ export default function GiftCheckoutClientPage({ store, lang }: Props) {
     <div className="min-h-screen" dir={isArabic ? "rtl" : "ltr"}>
       <div className="max-w-3xl mx-auto px-4 py-8">
         <div className="flex items-center justify-start text-center gap-1">
-          <Emoji unified="1f381" size={20} />
+          <EmojiComponent unified="1f381" size={20} />
           <h3 className="font-medium text-primary mt-3 text-lg md:text-xl mb-2">
             {labels.giftCheckout}
           </h3>
@@ -290,7 +294,7 @@ export default function GiftCheckoutClientPage({ store, lang }: Props) {
               <h3 className="text-xl font-bold text-gray-900 mb-2">
                 {labels.orderConfirmed}
               </h3>
-              <Emoji unified="1f389" />
+              <EmojiComponent unified="1f389" />
             </div>
 
             <p className="text-sm text-gray-500 mb-6">

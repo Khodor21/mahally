@@ -30,6 +30,7 @@ interface AppearanceTabProps {
   newBanner: any;
   setNewBanner: (banner: any) => void;
   banners: any[];
+  bannersLoading?: boolean;
   expandedBanner: string | null;
   setExpandedBanner: (id: string | null) => void;
   isUploadingBanner: boolean;
@@ -48,7 +49,10 @@ interface AppearanceTabProps {
   SaveButton: any;
   showToast: (message: string, type: "success" | "error") => void;
   setBannerConfirm: (state: any) => void;
-  isMiniPlan?: boolean; // 👉 Added to handle conditional plan rendering
+  isMiniPlan?: boolean;
+  heroVariant: string | undefined;
+  onHeroVariantChange: (variant: string) => void;
+  heroVariantLoading?: boolean;
 }
 
 const SECTIONS = [
@@ -188,6 +192,7 @@ export default function AppearanceTab(props: AppearanceTabProps) {
     newBanner,
     setNewBanner,
     banners,
+    bannersLoading = false,
     expandedBanner,
     setExpandedBanner,
     isUploadingBanner,
@@ -660,6 +665,38 @@ export default function AppearanceTab(props: AppearanceTabProps) {
         dir={dir}
       >
         <div className="space-y-4">
+          {/* Hero Style Selector */}
+          <div>
+            <label className="block text-xs font-semibold text-[rgb(60_28_84)]/50 mb-3">
+              {lang === "ar" ? "نوع الـ Hero" : "Hero Style"}
+            </label>
+            {props.heroVariantLoading ? (
+              <div className="flex gap-1 bg-gray-50 p-1 rounded-lg border border-gray-200">
+                <div className="flex-1 h-9 bg-gray-200 rounded-md animate-pulse" />
+                <div className="flex-1 h-9 bg-gray-200 rounded-md animate-pulse" />
+              </div>
+            ) : (
+              <div className="flex bg-gray-50 p-1 rounded-lg border border-gray-200">
+                {[
+                  { v: "carousel", ar: "سلايدر", en: "Slider" },
+                  { v: "overlay", ar: "بانر مع نص", en: "Banner with Text" },
+                ].map(({ v, ar, en }) => (
+                  <button
+                    key={v}
+                    onClick={() => props.onHeroVariantChange(v)}
+                    className={`flex-1 px-4 py-2 text-sm font-medium rounded-md transition-all ${
+                      props.heroVariant === v
+                        ? "bg-white text-[rgb(60_28_84)] shadow-sm border border-gray-200"
+                        : "text-gray-500 hover:text-gray-900 hover:bg-gray-100"
+                    }`}
+                  >
+                    {lang === "ar" ? ar : en}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* Add Banner Button */}
           <button
             onClick={() => setIsAddingBanner(true)}
@@ -718,6 +755,44 @@ export default function AppearanceTab(props: AppearanceTabProps) {
                   />
                 </div>
               )}
+              {props.heroVariant === "overlay" && (
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-[rgb(60_28_84)]/50 mb-2">
+                      {lang === "ar" ? "العنوان" : "Title"}
+                    </label>
+                    <input
+                      type="text"
+                      value={newBanner.title || ""}
+                      onChange={(e) =>
+                        setNewBanner({ ...newBanner, title: e.target.value })
+                      }
+                      placeholder={
+                        lang === "ar" ? "عنوان البانر" : "Banner title"
+                      }
+                      className="w-full bg-white rounded-sm px-4 py-2.5 text-sm text-[rgb(60_28_84)] outline-none border border-transparent focus:border-[rgb(207_195_223)] transition-all"
+                      dir={dir}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[rgb(60_28_84)]/50 mb-2">
+                      {lang === "ar" ? "النص الفرعي" : "Subtitle"}
+                    </label>
+                    <input
+                      type="text"
+                      value={newBanner.subtitle || ""}
+                      onChange={(e) =>
+                        setNewBanner({ ...newBanner, subtitle: e.target.value })
+                      }
+                      placeholder={
+                        lang === "ar" ? "نص إضافي اختياري" : "Optional subtitle"
+                      }
+                      className="w-full bg-white rounded-sm px-4 py-2.5 text-sm text-[rgb(60_28_84)] outline-none border border-transparent focus:border-[rgb(207_195_223)] transition-all"
+                      dir={dir}
+                    />
+                  </div>
+                </div>
+              )}
               {/* Buttons */}
               <div className="flex gap-2 pt-2">
                 <button
@@ -741,7 +816,25 @@ export default function AppearanceTab(props: AppearanceTabProps) {
           )}
 
           {/* Banners List */}
-          {banners.length > 0 ? (
+          {bannersLoading ? (
+            <div className="space-y-2">
+              {[1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="border border-[rgb(207_195_223)] rounded-lg px-4 py-3 flex items-center justify-between animate-pulse"
+                >
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className="w-12 h-12 bg-[rgb(244_242_245)] rounded flex-shrink-0" />
+                    <div className="space-y-2">
+                      <div className="w-24 h-3.5 bg-[rgb(244_242_245)] rounded" />
+                      <div className="w-14 h-3 bg-[rgb(244_242_245)] rounded" />
+                    </div>
+                  </div>
+                  <div className="w-4 h-4 bg-[rgb(244_242_245)] rounded flex-shrink-0" />
+                </div>
+              ))}
+            </div>
+          ) : banners.length > 0 ? (
             <div className="space-y-2">
               {banners.map((banner: any, index: number) => (
                 <div
