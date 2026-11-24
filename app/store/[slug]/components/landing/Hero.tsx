@@ -74,23 +74,25 @@ export default function HeroSection({
             priority
           />
           <div className="absolute inset-0 bg-black/50" />
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center z-10">
-            {banner.title && (
-              <h1 className="text-white text-2xl md:text-4xl font-bold leading-snug">
-                {banner.title}
-              </h1>
-            )}
-            {banner.subtitle && (
-              <p className="text-white/80 text-sm md:text-lg">
-                {banner.subtitle}
-              </p>
-            )}
-            <a
-              href="/products"
-              className="mt-2 px-6 py-2.5 bg-white text-black text-sm font-medium rounded hover:bg-white/90 transition"
-            >
-              {lang === "ar" ? "تسوق الآن" : "Shop Now"}
-            </a>
+          <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center z-10">
+            <div className="max-w-[320px] md:max-w-lg mx-auto flex flex-col items-center gap-3">
+              {banner.title && (
+                <h1 className="text-white text-2xl md:text-4xl font-bold leading-snug">
+                  {banner.title}
+                </h1>
+              )}
+              {banner.subtitle && (
+                <p className="text-white/80 text-sm md:text-lg">
+                  {banner.subtitle}
+                </p>
+              )}
+              <a
+                href="/products"
+                className="mt-4 px-3.5 py-2 bg-white text-[rgb(var(--color-brand-primary))] text-sm font-medium rounded hover:bg-white/90 transition"
+              >
+                {lang === "ar" ? "كل المنتجات" : "All Products"}
+              </a>
+            </div>
           </div>
         </section>
       );

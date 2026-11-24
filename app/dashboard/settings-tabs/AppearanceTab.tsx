@@ -880,39 +880,87 @@ export default function AppearanceTab(props: AppearanceTabProps) {
                     />
                   </button>
                   {expandedBanner === banner.id && (
-                    <div className="border-t border-[rgb(207_195_223)] bg-[rgb(244_242_245)] px-4 py-3 flex gap-2">
-                      <button
-                        onClick={() =>
-                          setBannerConfirm({
-                            isOpen: true,
-                            action: "toggle",
-                            banner,
-                            loading: false,
-                          })
-                        }
-                        className="flex-1 px-3 py-2 text-xs font-semibold text-[rgb(60_28_84)] bg-white rounded hover:opacity-80 transition-opacity"
-                      >
-                        {banner.active
-                          ? lang === "ar"
-                            ? "تعطيل"
-                            : "Disable"
-                          : lang === "ar"
-                            ? "تفعيل"
-                            : "Enable"}
-                      </button>
-                      <button
-                        onClick={() =>
-                          setBannerConfirm({
-                            isOpen: true,
-                            action: "delete",
-                            banner,
-                            loading: false,
-                          })
-                        }
-                        className="flex-1 px-3 py-2 text-xs font-semibold text-white bg-red-500 rounded hover:bg-red-600 transition-colors"
-                      >
-                        {lang === "ar" ? "حذف" : "Delete"}
-                      </button>
+                    <div className="border-t border-[rgb(207_195_223)] bg-[rgb(244_242_245)] px-4 py-3 space-y-3">
+                      {props.heroVariant === "overlay" && (
+                        <div className="space-y-2">
+                          <input
+                            type="text"
+                            defaultValue={banner.title || ""}
+                            onBlur={async (e) => {
+                              await fetch("/api/hero", {
+                                method: "PUT",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                  id: banner.id,
+                                  title: e.target.value,
+                                }),
+                              });
+                              refetchBanners();
+                            }}
+                            placeholder={
+                              lang === "ar" ? "عنوان البانر" : "Banner title"
+                            }
+                            className="w-full bg-white rounded-sm px-3 py-2 text-sm text-[rgb(60_28_84)] outline-none border border-transparent focus:border-[rgb(207_195_223)] transition-all"
+                            dir={dir}
+                          />
+                          <input
+                            type="text"
+                            defaultValue={banner.subtitle || ""}
+                            onBlur={async (e) => {
+                              await fetch("/api/hero", {
+                                method: "PUT",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                  id: banner.id,
+                                  subtitle: e.target.value,
+                                }),
+                              });
+                              refetchBanners();
+                            }}
+                            placeholder={
+                              lang === "ar"
+                                ? "نص فرعي اختياري"
+                                : "Optional subtitle"
+                            }
+                            className="w-full bg-white rounded-sm px-3 py-2 text-sm text-[rgb(60_28_84)] outline-none border border-transparent focus:border-[rgb(207_195_223)] transition-all"
+                            dir={dir}
+                          />
+                        </div>
+                      )}
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() =>
+                            setBannerConfirm({
+                              isOpen: true,
+                              action: "toggle",
+                              banner,
+                              loading: false,
+                            })
+                          }
+                          className="flex-1 px-3 py-2 text-xs font-semibold text-[rgb(60_28_84)] bg-white rounded hover:opacity-80 transition-opacity"
+                        >
+                          {banner.active
+                            ? lang === "ar"
+                              ? "تعطيل"
+                              : "Disable"
+                            : lang === "ar"
+                              ? "تفعيل"
+                              : "Enable"}
+                        </button>
+                        <button
+                          onClick={() =>
+                            setBannerConfirm({
+                              isOpen: true,
+                              action: "delete",
+                              banner,
+                              loading: false,
+                            })
+                          }
+                          className="flex-1 px-3 py-2 text-xs font-semibold text-white bg-red-500 rounded hover:bg-red-600 transition-colors"
+                        >
+                          {lang === "ar" ? "حذف" : "Delete"}
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
