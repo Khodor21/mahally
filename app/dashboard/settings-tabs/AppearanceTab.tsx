@@ -35,6 +35,8 @@ interface AppearanceTabProps {
   setExpandedBanner: (id: string | null) => void;
   isUploadingBanner: boolean;
   setIsUploadingBanner: (val: boolean) => void;
+  isUploadingMobileBanner?: boolean;
+  setIsUploadingMobileBanner?: (val: boolean) => void;
   isAddingFeature: boolean;
   setIsAddingFeature: (val: boolean) => void;
   features: any[];
@@ -755,6 +757,56 @@ export default function AppearanceTab(props: AppearanceTabProps) {
                   />
                 </div>
               )}
+              {/* Mobile Image Upload */}
+              <div>
+                <label className="block text-xs font-semibold text-[rgb(60_28_84)]/50 mb-2">
+                  {lang === "ar"
+                    ? "صورة الموبايل (اختياري)"
+                    : "Mobile Image (optional)"}
+                </label>
+                <label className="flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-[rgb(207_195_223)] rounded-lg cursor-pointer hover:bg-white transition-colors bg-white">
+                  <Plus className="w-4 h-4 text-[rgb(60_28_84)]/60" />
+                  <span className="text-sm font-semibold text-[rgb(60_28_84)]">
+                    {lang === "ar"
+                      ? props.isUploadingMobileBanner
+                        ? "جاري الرفع..."
+                        : newBanner.mobile_image
+                          ? "تم الرفع ✓"
+                          : "اختر صورة للموبايل"
+                      : props.isUploadingMobileBanner
+                        ? "Uploading..."
+                        : newBanner.mobile_image
+                          ? "Uploaded ✓"
+                          : "Choose mobile image"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={props.isUploadingMobileBanner}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        props.setIsUploadingMobileBanner?.(true);
+                        handleImageUpload(file).then((url) => {
+                          if (url)
+                            setNewBanner({ ...newBanner, mobile_image: url });
+                          props.setIsUploadingMobileBanner?.(false);
+                        });
+                      }
+                    }}
+                    className="hidden"
+                  />
+                </label>
+                {newBanner.mobile_image && (
+                  <div className="w-full bg-white rounded-lg p-2 mt-2">
+                    <img
+                      src={newBanner.mobile_image}
+                      alt="Mobile Preview"
+                      className="w-full h-auto max-h-32 object-cover rounded"
+                    />
+                  </div>
+                )}
+              </div>
               {props.heroVariant === "overlay" && (
                 <div className="space-y-3">
                   <div>
@@ -881,6 +933,100 @@ export default function AppearanceTab(props: AppearanceTabProps) {
                   </button>
                   {expandedBanner === banner.id && (
                     <div className="border-t border-[rgb(207_195_223)] bg-[rgb(244_242_245)] px-4 py-3 space-y-3">
+                      {/* Mobile Image Edit/Upload */}
+                      <div>
+                        <label className="block text-xs font-semibold text-[rgb(60_28_84)]/50 mb-2">
+                          {lang === "ar"
+                            ? "صورة الموبايل (اختياري)"
+                            : "Mobile Image (optional)"}
+                        </label>
+                        {banner.mobile_image && (
+                          <div className="relative w-full bg-white rounded-lg p-2 mb-2">
+                            <img
+                              src={banner.mobile_image}
+                              alt="Mobile Banner"
+                              className="w-full h-auto max-h-32 object-cover rounded"
+                            />
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await fetch("/api/hero", {
+                                  method: "PUT",
+                                  headers: {
+                                    "Content-Type": "application/json",
+                                  },
+                                  body: JSON.stringify({
+                                    id: banner.id,
+                                    mobile_image: null,
+                                  }),
+                                });
+                                refetchBanners();
+                                showToast(
+                                  lang === "ar"
+                                    ? "تم حذف صورة الموبايل"
+                                    : "Mobile image removed",
+                                  "success",
+                                );
+                              }}
+                              className="mt-2 w-full py-1 text-xs font-semibold text-red-500 bg-red-50 rounded hover:bg-red-100 transition-colors"
+                            >
+                              {lang === "ar"
+                                ? "إزالة صورة الموبايل"
+                                : "Remove mobile image"}
+                            </button>
+                          </div>
+                        )}
+                        <label className="flex items-center justify-center gap-2 px-3 py-2 border-2 border-dashed border-[rgb(207_195_223)] rounded-lg cursor-pointer hover:bg-white transition-colors bg-white">
+                          <Plus className="w-4 h-4 text-[rgb(60_28_84)]/60" />
+                          <span className="text-xs font-semibold text-[rgb(60_28_84)]">
+                            {lang === "ar"
+                              ? props.isUploadingMobileBanner
+                                ? "جاري الرفع..."
+                                : banner.mobile_image
+                                  ? "تغيير صورة الموبايل"
+                                  : "رفع صورة للموبايل"
+                              : props.isUploadingMobileBanner
+                                ? "Uploading..."
+                                : banner.mobile_image
+                                  ? "Change mobile image"
+                                  : "Upload mobile image"}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={props.isUploadingMobileBanner}
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                props.setIsUploadingMobileBanner?.(true);
+                                const url = await handleImageUpload(file);
+                                if (url) {
+                                  await fetch("/api/hero", {
+                                    method: "PUT",
+                                    headers: {
+                                      "Content-Type": "application/json",
+                                    },
+                                    body: JSON.stringify({
+                                      id: banner.id,
+                                      mobile_image: url,
+                                    }),
+                                  });
+                                  refetchBanners();
+                                  showToast(
+                                    lang === "ar"
+                                      ? "تم تحديث صورة الموبايل بنجاح!"
+                                      : "Mobile image updated!",
+                                    "success",
+                                  );
+                                }
+                                props.setIsUploadingMobileBanner?.(false);
+                              }
+                            }}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+
                       {props.heroVariant === "overlay" && (
                         <div className="space-y-2">
                           <input

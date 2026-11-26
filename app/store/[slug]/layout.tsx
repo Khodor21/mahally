@@ -18,6 +18,7 @@ import {
 } from "./components/RecommendationsProducts";
 import NotificationInitializer from "./components/NotificationInitializer";
 import { getCachedStoreData } from "@/lib/store-queries";
+import { supabaseAdmin } from "@/lib/supabase/server";
 
 // Shared Dictionary for the Mini Footer Translations
 const CONTENT_DICTIONARY = {
@@ -142,6 +143,14 @@ export default async function StoreLayout({
   const isMini = String(planType).toLowerCase() === "mini";
   const primaryColor = settings?.primary_color;
 
+  const { data: heroSection } = await supabaseAdmin
+    .from("store_sections")
+    .select("variant")
+    .eq("store_id", store.id)
+    .eq("section_type", "hero")
+    .single();
+
+  const isOverlayHero = heroSection?.variant === "overlay" && !isMini;
   // Recommendations logic
   const recommendationsRaw = await getCachedRecommendations(store.id);
   const recommendedTitles = recommendationsRaw
@@ -187,6 +196,7 @@ export default async function StoreLayout({
           primaryColor={primaryColor}
           lang={lang}
           promoText={settings?.promo_text}
+          transparentOnTop={isOverlayHero}
         />
       )}
 

@@ -62,7 +62,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const { image, active, order, title, subtitle } = body;
+    const { image, active, order, title, subtitle, mobile_image } = body;
     // 3. Validation
     if (!image || image.trim() === "") {
       return NextResponse.json(
@@ -84,6 +84,7 @@ export async function POST(req: Request) {
         order: parsedOrder,
         title: title || null,
         subtitle: subtitle || null,
+        mobile_image: mobile_image || null,
       })
       .select()
       .single();

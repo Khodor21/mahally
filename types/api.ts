@@ -284,6 +284,7 @@ export interface HeroBannerFormData {
   order?: number;
   title?: string | null;
   subtitle?: string | null;
+  mobile_image?: string | null;
 }
 
 export interface HeroBanner {
@@ -294,6 +295,8 @@ export interface HeroBanner {
   order: number;
   title?: string | null;
   subtitle?: string | null;
+  mobile_image?: string | null;
+
   created_at?: string;
   updated_at?: string;
 }

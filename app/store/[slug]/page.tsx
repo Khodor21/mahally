@@ -47,7 +47,7 @@ export default async function StorePage({
 
   const { data: heroBanners } = await supabaseAdmin
     .from("hero_banners")
-    .select("id, image, title, subtitle, active, order")
+    .select("id, image, mobile_image, title, subtitle, active, order")
     .eq("store_id", actualStore.id)
     .eq("active", true)
     .order("order", { ascending: true });

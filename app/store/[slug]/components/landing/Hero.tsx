@@ -11,6 +11,7 @@ interface HeroBanner {
   subtitle: string | null;
   active: boolean;
   order: number;
+  mobile_image?: string | null;
 }
 
 interface HeroSectionProps {
@@ -58,32 +59,45 @@ export default function HeroSection({
   if (banners.length > 0) {
     const currentBanner = banners[currentIndex];
     if (variant === "overlay") {
-      const banner = banners[0];
-      if (!banner) return null;
+      // ✅ استخدم currentBanner بدلاً من banners[0]
+      if (!currentBanner) return null;
 
       return (
         <section
           dir={dir}
-          className="relative w-full h-[80svh] md:h-[75svh] rounded-none overflow-hidden"
+          className="relative w-full h-[80svh] md:h-[75svh] rounded-none overflow-hidden group"
         >
-          <Image
-            src={banner.image}
-            alt={banner.title || "Hero Banner"}
-            fill
-            className="object-cover object-center"
-            priority
-          />
-          <div className="absolute inset-0 bg-black/50" />
+          {/* Mobile Image */}
+          <div className="block md:hidden absolute inset-0">
+            <Image
+              src={currentBanner.mobile_image || currentBanner.image}
+              alt={currentBanner.title || "Hero Banner"}
+              fill
+              className="object-cover object-center"
+              priority
+            />
+          </div>
+          {/* Desktop Image */}
+          <div className="hidden md:block absolute inset-0">
+            <Image
+              src={currentBanner.image}
+              alt={currentBanner.title || "Hero Banner"}
+              fill
+              className="object-cover object-center"
+              priority
+            />
+          </div>
+          <div className="absolute inset-0 bg-black/40" />
           <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center z-10">
-            <div className="max-w-[320px] md:max-w-lg mx-auto flex flex-col items-center gap-3">
-              {banner.title && (
-                <h1 className="text-white text-2xl md:text-4xl font-bold leading-snug">
-                  {banner.title}
+            <div className="max-w-[320px] md:max-w-lg mx-auto flex flex-col items-center gap-[2px]">
+              {currentBanner.title && (
+                <h1 className="text-white text-base md:text-xl font-bold leading-snug">
+                  {currentBanner.title}
                 </h1>
               )}
-              {banner.subtitle && (
-                <p className="text-white/80 text-sm md:text-lg">
-                  {banner.subtitle}
+              {currentBanner.subtitle && (
+                <p className="text-white/80 text-lg md:text-2xl">
+                  {currentBanner.subtitle}
                 </p>
               )}
               <a

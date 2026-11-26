@@ -80,6 +80,7 @@ export default function SettingsPanel() {
   const [saved, setSaved] = useState(false);
   const [isUploadingLogo, setIsUploadingLogo] = useState(false);
   const [isUploadingBanner, setIsUploadingBanner] = useState(false);
+  const [isUploadingMobileBanner, setIsUploadingMobileBanner] = useState(false);
 
   const [formData, setFormData] = useState({
     store_name: "",
@@ -198,6 +199,7 @@ export default function SettingsPanel() {
     order: 1,
     title: null,
     subtitle: null,
+    mobile_image: null,
   });
 
   const [isAddingFeature, setIsAddingFeature] = useState(false);
@@ -326,6 +328,7 @@ export default function SettingsPanel() {
         order: newBanner.order,
         title: newBanner.title || null,
         subtitle: newBanner.subtitle || null,
+        mobile_image: newBanner.mobile_image || null,
       });
 
       setIsAddingBanner(false);
@@ -335,6 +338,7 @@ export default function SettingsPanel() {
         order: 1,
         title: "",
         subtitle: "",
+        mobile_image: null,
       });
       showToast(
         lang === "ar"
@@ -668,6 +672,8 @@ export default function SettingsPanel() {
           setExpandedBanner={setExpandedBanner}
           bannersLoading={bannersLoading || loading || !storeId}
           isUploadingBanner={isUploadingBanner}
+          isUploadingMobileBanner={isUploadingMobileBanner}
+          setIsUploadingMobileBanner={setIsUploadingMobileBanner}
           setIsUploadingBanner={setIsUploadingBanner}
           isAddingFeature={isAddingFeature}
           setIsAddingFeature={setIsAddingFeature}

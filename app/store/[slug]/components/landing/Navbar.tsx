@@ -49,6 +49,7 @@ type NavbarProps = {
   popularSearches?: string[];
   recommendedProducts?: { id: string; title: string }[];
   isMini?: boolean;
+  transparentOnTop?: boolean;
 };
 
 function formatPrice(value: number) {
@@ -60,33 +61,23 @@ function formatPrice(value: number) {
   }).format(value);
 }
 
-/**
- * Get variant display text from parsed variant groups
- * Shows variant titles and text option values
- */
 function getVariantDisplayText(
   variantGroups: VariantGroup[] | undefined,
 ): string {
   if (!variantGroups || variantGroups.length === 0) return "";
-
   const texts: string[] = [];
-
   for (const group of variantGroups) {
-    // Only include text type variants
     if (group.type === "text") {
-      if (group.options && group.options.length > 0) {
-        // Add option values (e.g., "الجزء الثالث")
-        for (const option of group.options) {
-          if (option.value) {
-            texts.push(option.value);
-          }
-        }
+      for (const option of group.options) {
+        if (option.value) texts.push(option.value);
       }
     }
   }
-
   return texts.join(" • ");
 }
+
+// How many categories to show inline before collapsing to "Shop All"
+const MAX_INLINE_CATS = 5;
 
 export default function Navbar({
   lang = "ar",
@@ -99,6 +90,7 @@ export default function Navbar({
   promoText = "",
   recommendedProducts,
   isMini = false,
+  transparentOnTop = false,
 }: NavbarProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -114,15 +106,16 @@ export default function Navbar({
   const dir = lang === "ar" ? "rtl" : "ltr";
   const isRTL = lang === "ar";
 
-  // Track scroll position
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 10);
+    const handleScroll = () => {
+      const threshold = transparentOnTop ? 40 : 10;
+      setIsScrolled(window.scrollY > threshold);
+    };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [transparentOnTop]);
 
-  // Listen for modal event from BottomNavbar
   useEffect(() => {
     const handleOpenSearch = () => setSearchOpen(true);
     window.addEventListener("open-search-modal", handleOpenSearch);
@@ -130,7 +123,6 @@ export default function Navbar({
       window.removeEventListener("open-search-modal", handleOpenSearch);
   }, []);
 
-  // Fetch Categories
   useEffect(() => {
     async function fetchNavbarCategories() {
       if (!storeId || isMini) {
@@ -145,17 +137,15 @@ export default function Navbar({
         const data = await res.json();
         const list = data?.data || data?.categories || data || [];
         setCategories(Array.isArray(list) ? list : []);
-      } catch (error) {
+      } catch {
         setCategories([]);
       } finally {
         setLoadingCategories(false);
       }
     }
-
     fetchNavbarCategories();
   }, [storeId, lang, isMini]);
 
-  // Debounced product search
   useEffect(() => {
     if (!searchOpen) return;
     if (searchQuery.trim() === "") {
@@ -163,44 +153,36 @@ export default function Navbar({
       setSearchLoading(false);
       return;
     }
-
     if (!storeId) {
       setSearchResults([]);
       return;
     }
-
     setSearchLoading(true);
     const timer = setTimeout(async () => {
       try {
         const res = await fetch(
           `/api/search?q=${encodeURIComponent(searchQuery.trim())}&store_id=${storeId}`,
         );
-
         if (res.ok) {
           const json = await res.json();
           const results = json.data || [];
-
-          // Parse variant groups for frontend display
           const processedResults = results.map((product: any) => ({
             ...product,
             variantGroups: parseVariantGroups(product.variantGroups),
           }));
-
           setSearchResults(processedResults);
         } else {
           setSearchResults([]);
         }
-      } catch (error) {
+      } catch {
         setSearchResults([]);
       } finally {
         setSearchLoading(false);
       }
     }, 600);
-
     return () => clearTimeout(timer);
   }, [searchQuery, searchOpen, storeId]);
 
-  // Prevent scroll when modal is open
   useEffect(() => {
     document.body.style.overflow = searchOpen ? "hidden" : "";
     return () => {
@@ -226,6 +208,10 @@ export default function Navbar({
   const hasRecommended = recommendedProducts && recommendedProducts.length > 0;
   const hasEmptyStateContent = hasPopularSearches || hasRecommended;
 
+  // Categories to show inline — full title, no truncation
+  const inlineCats = categories.slice(0, MAX_INLINE_CATS);
+  const hasOverflow = categories.length > MAX_INLINE_CATS;
+
   return (
     <>
       {/* TOP PROMO BAR */}
@@ -239,28 +225,39 @@ export default function Navbar({
       )}
 
       {/* HEADER */}
+      {/* HEADER */}
       <header
         dir={dir}
         className={`z-50 w-full transition-all duration-300 ease-in-out ${
-          isMini ? "sticky top-0" : "relative md:sticky md:top-0"
+          isMini
+            ? "sticky top-0"
+            : transparentOnTop
+              ? `fixed left-0 right-0 ${
+                  !isScrolled && promoText && promoText.trim() !== ""
+                    ? "top-[40px]"
+                    : "top-0"
+                }`
+              : "relative md:sticky md:top-0"
         } ${
           isScrolled
-            ? "bg-white/85 backdrop-blur-lg shadow-sm border-b border-gray-200/50"
-            : "bg-white/95 backdrop-blur-sm border-b border-gray-100"
+            ? "bg-white/95 backdrop-blur-lg shadow-sm border-b border-gray-200/50"
+            : transparentOnTop
+              ? "bg-transparent border-b border-transparent"
+              : "bg-white/95 backdrop-blur-sm border-b border-gray-100"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14 gap-3 md:gap-8">
-            {/* Logo */}
+          <div className="flex items-center h-14 gap-6 md:gap-10">
+            {/* ── Logo (fixed width, never shrinks) ── */}
             <Link
-              href={"/"}
+              href="/"
               className="flex items-center gap-2 group transition-opacity hover:opacity-90 flex-shrink-0"
             >
               {logoUrl ? (
                 <img
                   src={logoUrl}
                   alt={storeName}
-                  className="h-7 md:h-10 w-auto max-w-[80px] md:max-w-[160px] object-contain transition-transform duration-300 group-hover:scale-105"
+                  className="h-7 md:h-10 w-auto max-w-[120px] md:max-w-[180px] object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               ) : (
                 <div
@@ -272,33 +269,45 @@ export default function Navbar({
               )}
             </Link>
 
-            {/* Categories Nav */}
-            {/* Categories Nav */}
+            {/* ── Category Nav (flex-1, left-aligned, no truncation) ── */}
             {!isMini && (
-              <nav className="hidden md:flex items-center justify-center gap-4 lg:gap-6 flex-1 min-w-0 px-2 overflow-hidden">
+              <nav className="hidden md:flex items-center gap-5 lg:gap-7 flex-1 min-w-0">
                 {loadingCategories ? (
+                  // Skeleton
                   Array.from({ length: 3 }).map((_, i) => (
                     <div
                       key={i}
-                      className="w-16 h-4 bg-gray-100 animate-pulse rounded-md flex-shrink-0"
+                      className={`w-20 h-4 animate-pulse rounded-md flex-shrink-0 ${
+                        isScrolled || !transparentOnTop
+                          ? "bg-gray-100"
+                          : "bg-white/20"
+                      }`}
                     />
                   ))
                 ) : (
                   <>
-                    {categories.slice(0, 4).map((cat) => (
+                    {inlineCats.map((cat) => (
                       <Link
                         key={cat.id}
                         href={`/category/${encodeURIComponent(cat.title)}?lang=${lang}`}
-                        className="text-[16px] font-medium text-gray-800 hover:text-brand-primary transition-colors whitespace-nowrap flex-shrink-0 truncate max-w-[120px]"
-                        title={cat.title}
+                        className={`text-[15px] font-medium transition-colors whitespace-nowrap flex-shrink-0 ${
+                          isScrolled || !transparentOnTop
+                            ? "text-gray-800 hover:text-brand-primary"
+                            : "text-white hover:text-white/80"
+                        }`}
                       >
                         {cat.title}
                       </Link>
                     ))}
-                    {categories.length > 4 && (
+
+                    {hasOverflow && (
                       <Link
                         href="/categories"
-                        className="text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors whitespace-nowrap flex-shrink-0"
+                        className={`text-[15px] font-medium transition-colors whitespace-nowrap flex-shrink-0 ${
+                          isScrolled || !transparentOnTop
+                            ? "text-gray-500 hover:text-gray-900"
+                            : "text-white/80 hover:text-white"
+                        }`}
                       >
                         {t.shopAll}
                       </Link>
@@ -308,35 +317,47 @@ export default function Navbar({
               </nav>
             )}
 
-            {/* Action Icons */}
-            <div className="flex items-center justify-end gap-3 sm:gap-4 flex-shrink-0">
+            {/* ── Action Icons (pushed to end) ── */}
+            <div className="flex items-center gap-3 sm:gap-4 ml-auto flex-shrink-0">
               {/* Search */}
               <button
                 onClick={() => setSearchOpen(true)}
-                className="hidden md:flex transition-all duration-200 text-gray-700 hover:text-brand-primary hover:scale-110 active:scale-95"
+                className={`hidden md:flex transition-all duration-200 hover:scale-110 active:scale-95 ${
+                  isScrolled || !transparentOnTop
+                    ? "text-gray-700 hover:text-brand-primary"
+                    : "text-white hover:text-white/80"
+                }`}
                 aria-label={t.search}
               >
-                <Search className="w-[22px] h-[22px] md:w-[26px] md:h-[26px] stroke-[1.5]" />
+                <Search className="w-[22px] h-[22px] md:w-[24px] md:h-[24px] stroke-[1.5]" />
               </button>
 
               {/* Profile */}
               {!isMini && (
                 <Link
-                  href={"/profile"}
-                  className="hidden md:flex transition-all duration-200 text-gray-700 hover:text-brand-primary hover:scale-110 active:scale-95"
+                  href="/profile"
+                  className={`hidden md:flex transition-all duration-200 hover:scale-110 active:scale-95 ${
+                    isScrolled || !transparentOnTop
+                      ? "text-gray-700 hover:text-brand-primary"
+                      : "text-white hover:text-white/80"
+                  }`}
                   aria-label={t.profile}
                 >
-                  <User className="w-[24px] h-[24px] md:w-[26px] md:h-[26px] stroke-[1.5]" />
+                  <User className="w-[22px] h-[22px] md:w-[24px] md:h-[24px] stroke-[1.5]" />
                 </Link>
               )}
 
               {/* Favorites */}
               <Link
-                href={"/favorites"}
-                className="relative flex items-center justify-center transition-all duration-200 text-gray-700 hover:text-brand-primary hover:scale-110 active:scale-95"
+                href="/favorites"
+                className={`relative flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 ${
+                  isScrolled || !transparentOnTop
+                    ? "text-gray-700 hover:text-brand-primary"
+                    : "text-white hover:text-white/80"
+                }`}
                 aria-label={t.favorites}
               >
-                <Heart className="w-[21px] h-[21px] md:w-[26px] md:h-[26px] stroke-[1.5]" />
+                <Heart className="w-[21px] h-[21px] md:w-[24px] md:h-[24px] stroke-[1.5]" />
                 {favCount > 0 && (
                   <span className="absolute -top-1.5 -right-2 min-w-[19px] h-[19px] flex items-center justify-center px-1 text-[10px] font-bold bg-[#F45151] text-white rounded-full ring-2 ring-white shadow-sm">
                     {favCount > 99 ? "99+" : favCount}
@@ -346,11 +367,15 @@ export default function Navbar({
 
               {/* Cart */}
               <Link
-                href={"/cart"}
-                className="relative flex items-center justify-center transition-all duration-200 text-gray-700 hover:text-brand-primary hover:scale-110 active:scale-95"
+                href="/cart"
+                className={`relative flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 ${
+                  isScrolled || !transparentOnTop
+                    ? "text-gray-700 hover:text-brand-primary"
+                    : "text-white hover:text-white/80"
+                }`}
                 aria-label={t.cart}
               >
-                <ShoppingBag className="w-[20px] h-[20px] md:w-[25px] md:h-[25px] stroke-[1.5]" />
+                <ShoppingBag className="w-[20px] h-[20px] md:w-[23px] md:h-[23px] stroke-[1.5]" />
                 {cartCount > 0 && (
                   <span className="absolute -top-1.5 -right-2 min-w-[19px] h-[19px] flex items-center justify-center px-1 text-[10px] font-bold bg-[#F45151] text-white rounded-full ring-2 ring-white shadow-sm">
                     {cartCount > 99 ? "99+" : cartCount}
@@ -396,7 +421,6 @@ export default function Navbar({
               {searchQuery.trim() === "" ? (
                 hasEmptyStateContent ? (
                   <div className="space-y-4">
-                    {/* Popular Searches */}
                     {hasPopularSearches && (
                       <div>
                         <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">
@@ -415,8 +439,6 @@ export default function Navbar({
                         </div>
                       </div>
                     )}
-
-                    {/* Recommended Products */}
                     {hasRecommended && (
                       <div>
                         <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">
@@ -456,11 +478,9 @@ export default function Navbar({
                     const displayPrice = hasDiscount
                       ? formatPrice(product.discount_price ?? product.price)
                       : formatPrice(product.price);
-
                     const variantText = getVariantDisplayText(
                       product.variantGroups,
                     );
-
                     return (
                       <Link
                         key={product.id}
