@@ -120,7 +120,7 @@ function FilterPanel({
         </div>
       </div>
 
-      <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-700 select-none group">
+      <label className="flex items-center gap-2 cursor-pointer text-xs md:text-sm text-gray-700 select-none group">
         <div className="relative flex items-center">
           <input
             type="checkbox"

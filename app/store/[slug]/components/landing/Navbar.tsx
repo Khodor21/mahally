@@ -367,8 +367,8 @@ export default function Navbar({
               >
                 <Heart className="w-[21px] h-[21px] md:w-[24px] md:h-[24px] stroke-[1.5]" />
                 {favCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2 min-w-[19px] h-[19px] flex items-center justify-center px-1 text-[10px] font-bold bg-[#F45151] text-white rounded-full ring-2 ring-white shadow-sm">
-                    {favCount > 99 ? "99+" : favCount}
+                  <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] flex items-center justify-center px-1 text-[8px] font-bold bg-[#F45151] text-white rounded-full ring-2 ring-white shadow-sm">
+                    {favCount > 9 ? "9+" : favCount}
                   </span>
                 )}
               </Link>
@@ -386,7 +386,7 @@ export default function Navbar({
                 <ShoppingBag className="w-[20px] h-[20px] md:w-[23px] md:h-[23px] stroke-[1.5]" />
                 {cartCount > 0 && (
                   <span className="absolute -top-1.5 -right-2 min-w-[19px] h-[19px] flex items-center justify-center px-1 text-[10px] font-bold bg-[#F45151] text-white rounded-full ring-2 ring-white shadow-sm">
-                    {cartCount > 99 ? "99+" : cartCount}
+                    {cartCount > 9 ? "9+" : cartCount}
                   </span>
                 )}
               </Link>

@@ -20,6 +20,14 @@ export async function generateMetadata(props: Props) {
   };
 }
 
-export default async function CategoriesPage() {
-  return <CategoriesClient />;
+export default async function CategoriesPage(props: Props) {
+  const params = await props.params;
+  const store = await getStoreBySlug(params.slug);
+
+  return (
+    <CategoriesClient
+      storeId={store?.id || ""}
+      lang={(store?.language as "en" | "ar") || "en"}
+    />
+  );
 }

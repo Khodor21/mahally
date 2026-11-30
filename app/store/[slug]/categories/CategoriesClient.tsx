@@ -267,15 +267,17 @@ function Pagination({
 }
 
 // --- Page Content (Wrapped in Suspense) ---
-function CategoriesContent() {
-  const searchParams = useSearchParams();
-
-  // State initialization for browser-safe APIs
-  const [lang, setLang] = useState<"ar" | "en">("ar");
-  const [dir, setDir] = useState<"rtl" | "ltr">("rtl");
-  const [activeStoreId, setActiveStoreId] = useState<string>("");
-  const [isClientReady, setIsClientReady] = useState(false);
-
+function CategoriesContent({
+  storeId,
+  initialLang,
+}: {
+  storeId: string;
+  initialLang: "ar" | "en";
+}) {
+  const [lang] = useState<"ar" | "en">(initialLang);
+  const [dir] = useState<"rtl" | "ltr">(initialLang === "ar" ? "rtl" : "ltr");
+  const [activeStoreId] = useState<string>(storeId);
+  const [isClientReady] = useState(true);
   // Data States
   const [allCategories, setAllCategories] = useState<BackendCategory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -288,37 +290,6 @@ function CategoriesContent() {
 
   // Cache ref
   const categoriesCache = useRef<BackendCategory[] | null>(null);
-
-  // --- 1. Robust Initialization (Lang & Invisible Store ID extraction) ---
-  useEffect(() => {
-    let resolvedLang: "ar" | "en" = "ar";
-    const urlLang = searchParams.get("lang");
-    if (urlLang === "en" || urlLang === "ar") {
-      resolvedLang = urlLang;
-    } else {
-      const docLang = document.documentElement.lang;
-      if (docLang === "en") resolvedLang = "en";
-      else {
-        const localLang = window.localStorage.getItem("lang");
-        if (localLang === "en") resolvedLang = "en";
-      }
-    }
-
-    const urlStoreId = searchParams.get("store_id");
-    let resolvedStoreId = urlStoreId;
-    if (!resolvedStoreId) {
-      resolvedStoreId = window.localStorage.getItem("store_id") || "";
-    }
-
-    if (resolvedStoreId) {
-      window.localStorage.setItem("store_id", resolvedStoreId);
-    }
-
-    setLang(resolvedLang);
-    setDir(resolvedLang === "ar" ? "rtl" : "ltr");
-    setActiveStoreId(resolvedStoreId || "");
-    setIsClientReady(true);
-  }, [searchParams]);
 
   // --- Translations ---
   const translations = {
@@ -633,8 +604,13 @@ function CategoriesContent() {
   );
 }
 
-// --- Main Export with Safe Hydration Mounting ---
-export default function CategoriesClient() {
+export default function CategoriesClient({
+  storeId = "",
+  lang: initialLang = "ar",
+}: {
+  storeId?: string;
+  lang?: "ar" | "en";
+}) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -642,12 +618,14 @@ export default function CategoriesClient() {
   }, []);
 
   if (!mounted) {
-    return <PageSkeleton />;
+    return <PageSkeleton dir={initialLang === "ar" ? "rtl" : "ltr"} />;
   }
 
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <CategoriesContent />
+    <Suspense
+      fallback={<PageSkeleton dir={initialLang === "ar" ? "rtl" : "ltr"} />}
+    >
+      <CategoriesContent storeId={storeId} initialLang={initialLang} />
     </Suspense>
   );
 }
