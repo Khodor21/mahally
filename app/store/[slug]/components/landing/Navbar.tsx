@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { Search, Heart, ShoppingBag, X, User } from "lucide-react";
 import { useShop } from "@/app/store/context";
 import { parseVariantGroups } from "@/lib/arabicSearchEngine";
@@ -102,19 +102,26 @@ export default function Navbar({
 
   const { cartCount, favCount } = useShop();
   const router = useRouter();
+  const pathname = usePathname();
 
+  const isHomePage =
+    pathname === "/" ||
+    (storeSlug !== "" && pathname === `/${storeSlug}`) ||
+    (storeSlug !== "" && pathname === `/store/${storeSlug}`);
+
+  const isTransparent = transparentOnTop && isHomePage;
   const dir = lang === "ar" ? "rtl" : "ltr";
   const isRTL = lang === "ar";
 
   useEffect(() => {
     const handleScroll = () => {
-      const threshold = transparentOnTop ? 40 : 10;
+      const threshold = isTransparent ? 40 : 10;
       setIsScrolled(window.scrollY > threshold);
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [transparentOnTop]);
+  }, [isTransparent]);
 
   useEffect(() => {
     const handleOpenSearch = () => setSearchOpen(true);
@@ -225,13 +232,12 @@ export default function Navbar({
       )}
 
       {/* HEADER */}
-      {/* HEADER */}
       <header
         dir={dir}
         className={`z-50 w-full transition-all duration-300 ease-in-out ${
           isMini
             ? "sticky top-0"
-            : transparentOnTop
+            : isTransparent
               ? `fixed left-0 right-0 ${
                   !isScrolled && promoText && promoText.trim() !== ""
                     ? "top-[40px]"
@@ -241,7 +247,7 @@ export default function Navbar({
         } ${
           isScrolled
             ? "bg-white/95 backdrop-blur-lg shadow-sm border-b border-gray-200/50"
-            : transparentOnTop
+            : isTransparent
               ? "bg-transparent border-b border-transparent"
               : "bg-white/95 backdrop-blur-sm border-b border-gray-100"
         }`}
@@ -278,7 +284,7 @@ export default function Navbar({
                     <div
                       key={i}
                       className={`w-20 h-4 animate-pulse rounded-md flex-shrink-0 ${
-                        isScrolled || !transparentOnTop
+                        isScrolled || !isTransparent
                           ? "bg-gray-100"
                           : "bg-white/20"
                       }`}
@@ -291,7 +297,7 @@ export default function Navbar({
                         key={cat.id}
                         href={`/category/${encodeURIComponent(cat.title)}?lang=${lang}`}
                         className={`text-[15px] font-medium transition-colors whitespace-nowrap flex-shrink-0 ${
-                          isScrolled || !transparentOnTop
+                          isScrolled || !isTransparent
                             ? "text-gray-800 hover:text-brand-primary"
                             : "text-white hover:text-white/80"
                         }`}
@@ -304,7 +310,7 @@ export default function Navbar({
                       <Link
                         href="/categories"
                         className={`text-[15px] font-medium transition-colors whitespace-nowrap flex-shrink-0 ${
-                          isScrolled || !transparentOnTop
+                          isScrolled || !isTransparent
                             ? "text-gray-500 hover:text-gray-900"
                             : "text-white/80 hover:text-white"
                         }`}
@@ -323,7 +329,7 @@ export default function Navbar({
               <button
                 onClick={() => setSearchOpen(true)}
                 className={`hidden md:flex transition-all duration-200 hover:scale-110 active:scale-95 ${
-                  isScrolled || !transparentOnTop
+                  isScrolled || !isTransparent
                     ? "text-gray-700 hover:text-brand-primary"
                     : "text-white hover:text-white/80"
                 }`}
@@ -337,7 +343,7 @@ export default function Navbar({
                 <Link
                   href="/profile"
                   className={`hidden md:flex transition-all duration-200 hover:scale-110 active:scale-95 ${
-                    isScrolled || !transparentOnTop
+                    isScrolled || !isTransparent
                       ? "text-gray-700 hover:text-brand-primary"
                       : "text-white hover:text-white/80"
                   }`}
@@ -351,7 +357,7 @@ export default function Navbar({
               <Link
                 href="/favorites"
                 className={`relative flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 ${
-                  isScrolled || !transparentOnTop
+                  isScrolled || !isTransparent
                     ? "text-gray-700 hover:text-brand-primary"
                     : "text-white hover:text-white/80"
                 }`}
@@ -369,7 +375,7 @@ export default function Navbar({
               <Link
                 href="/cart"
                 className={`relative flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 ${
-                  isScrolled || !transparentOnTop
+                  isScrolled || !isTransparent
                     ? "text-gray-700 hover:text-brand-primary"
                     : "text-white hover:text-white/80"
                 }`}

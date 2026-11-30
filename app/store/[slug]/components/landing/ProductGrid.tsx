@@ -184,7 +184,7 @@ export default function ProductGrid({
 
           <div className="flex-1 flex flex-col justify-center min-w-0">
             <div className="flex items-center justify-between px-2 md:px-0">
-              <p className="text-xl md:text-2xl font-bold text-brand-primary tracking-tight">
+              <p className="text-lg md:text-xl font-bold text-brand-primary tracking-tight">
                 {title}
               </p>
               <Link
@@ -252,7 +252,7 @@ export default function ProductGrid({
           )}
 
           <div className="flex px-2 md:px-10 mx-auto w-full items-center justify-between mb-4">
-            <p className="text-xl md:text-2xl font-black text-[#111827] tracking-tight">
+            <p className="text-lg md:text-xl font-black text-[#111827] tracking-tight">
               {title}
             </p>
             <Link

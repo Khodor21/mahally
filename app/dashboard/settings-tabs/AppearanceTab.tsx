@@ -230,6 +230,10 @@ export default function AppearanceTab(props: AppearanceTabProps) {
   const [isDeletingFeature, setIsDeletingFeature] = useState(false);
   const [editingFeature, setEditingFeature] = useState<any>(null);
   const [originalRates, setOriginalRates] = useState<typeof cityRates>([]);
+  const [bannerEdits, setBannerEdits] = useState<
+    Record<string, { title: string; subtitle: string }>
+  >({});
+  const [savingBannerId, setSavingBannerId] = useState<string | null>(null);
 
   const toggleSection = (sectionId: string) => {
     setExpandedSections((prev) =>
@@ -933,6 +937,67 @@ export default function AppearanceTab(props: AppearanceTabProps) {
                   </button>
                   {expandedBanner === banner.id && (
                     <div className="border-t border-[rgb(207_195_223)] bg-[rgb(244_242_245)] px-4 py-3 space-y-3">
+                      {/* Main Banner Image Edit/Upload */}
+                      <div>
+                        <label className="block text-xs font-semibold text-[rgb(60_28_84)]/50 mb-2">
+                          {lang === "ar" ? "الصورة الرئيسية" : "Main Image"}
+                        </label>
+                        {banner.image && (
+                          <div className="w-full bg-white rounded-lg p-2 mb-2">
+                            <img
+                              src={banner.image}
+                              alt="Main Banner"
+                              className="w-full h-auto max-h-40 object-cover rounded"
+                            />
+                          </div>
+                        )}
+                        <label className="flex items-center justify-center gap-2 px-3 py-2 border-2 border-dashed border-[rgb(207_195_223)] rounded-lg cursor-pointer hover:bg-white transition-colors bg-white">
+                          <Plus className="w-4 h-4 text-[rgb(60_28_84)]/60" />
+                          <span className="text-xs font-semibold text-[rgb(60_28_84)]">
+                            {lang === "ar"
+                              ? isUploadingBanner
+                                ? "جاري الرفع..."
+                                : "تغيير الصورة الرئيسية"
+                              : isUploadingBanner
+                                ? "Uploading..."
+                                : "Change main image"}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={isUploadingBanner}
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                setIsUploadingBanner(true);
+                                const url = await handleImageUpload(file);
+                                if (url) {
+                                  await fetch("/api/hero", {
+                                    method: "PUT",
+                                    headers: {
+                                      "Content-Type": "application/json",
+                                    },
+                                    body: JSON.stringify({
+                                      id: banner.id,
+                                      image: url,
+                                    }),
+                                  });
+                                  refetchBanners();
+                                  showToast(
+                                    lang === "ar"
+                                      ? "تم تحديث الصورة الرئيسية بنجاح!"
+                                      : "Main image updated!",
+                                    "success",
+                                  );
+                                }
+                                setIsUploadingBanner(false);
+                              }
+                            }}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+
                       {/* Mobile Image Edit/Upload */}
                       <div>
                         <label className="block text-xs font-semibold text-[rgb(60_28_84)]/50 mb-2">
@@ -1031,18 +1096,23 @@ export default function AppearanceTab(props: AppearanceTabProps) {
                         <div className="space-y-2">
                           <input
                             type="text"
-                            defaultValue={banner.title || ""}
-                            onBlur={async (e) => {
-                              await fetch("/api/hero", {
-                                method: "PUT",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({
-                                  id: banner.id,
+                            value={
+                              bannerEdits[banner.id]?.title ??
+                              banner.title ??
+                              ""
+                            }
+                            onChange={(e) =>
+                              setBannerEdits((prev) => ({
+                                ...prev,
+                                [banner.id]: {
                                   title: e.target.value,
-                                }),
-                              });
-                              refetchBanners();
-                            }}
+                                  subtitle:
+                                    prev[banner.id]?.subtitle ??
+                                    banner.subtitle ??
+                                    "",
+                                },
+                              }))
+                            }
                             placeholder={
                               lang === "ar" ? "عنوان البانر" : "Banner title"
                             }
@@ -1051,18 +1121,23 @@ export default function AppearanceTab(props: AppearanceTabProps) {
                           />
                           <input
                             type="text"
-                            defaultValue={banner.subtitle || ""}
-                            onBlur={async (e) => {
-                              await fetch("/api/hero", {
-                                method: "PUT",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({
-                                  id: banner.id,
+                            value={
+                              bannerEdits[banner.id]?.subtitle ??
+                              banner.subtitle ??
+                              ""
+                            }
+                            onChange={(e) =>
+                              setBannerEdits((prev) => ({
+                                ...prev,
+                                [banner.id]: {
+                                  title:
+                                    prev[banner.id]?.title ??
+                                    banner.title ??
+                                    "",
                                   subtitle: e.target.value,
-                                }),
-                              });
-                              refetchBanners();
-                            }}
+                                },
+                              }))
+                            }
                             placeholder={
                               lang === "ar"
                                 ? "نص فرعي اختياري"
@@ -1071,6 +1146,59 @@ export default function AppearanceTab(props: AppearanceTabProps) {
                             className="w-full bg-white rounded-sm px-3 py-2 text-sm text-[rgb(60_28_84)] outline-none border border-transparent focus:border-[rgb(207_195_223)] transition-all"
                             dir={dir}
                           />
+                          <button
+                            type="button"
+                            disabled={savingBannerId === banner.id}
+                            onClick={async () => {
+                              const currentTitle =
+                                bannerEdits[banner.id]?.title ??
+                                banner.title ??
+                                "";
+                              const currentSubtitle =
+                                bannerEdits[banner.id]?.subtitle ??
+                                banner.subtitle ??
+                                "";
+                              setSavingBannerId(banner.id);
+                              try {
+                                const res = await fetch("/api/hero", {
+                                  method: "PUT",
+                                  headers: {
+                                    "Content-Type": "application/json",
+                                  },
+                                  body: JSON.stringify({
+                                    id: banner.id,
+                                    title: currentTitle,
+                                    subtitle: currentSubtitle,
+                                  }),
+                                });
+                                if (!res.ok) throw new Error("Failed");
+                                await refetchBanners();
+                                showToast(
+                                  lang === "ar"
+                                    ? "تم حفظ تعديلات البانر بنجاح!"
+                                    : "Banner changes saved!",
+                                  "success",
+                                );
+                              } catch {
+                                showToast(
+                                  lang === "ar"
+                                    ? "فشل حفظ التعديلات"
+                                    : "Failed to save changes",
+                                  "error",
+                                );
+                              } finally {
+                                setSavingBannerId(null);
+                              }
+                            }}
+                            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold text-white bg-[rgb(60_28_84)] rounded hover:opacity-90 transition-opacity disabled:opacity-50"
+                          >
+                            {savingBannerId === banner.id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Save className="w-3.5 h-3.5" />
+                            )}
+                            {lang === "ar" ? "حفظ التعديلات" : "Save Changes"}
+                          </button>
                         </div>
                       )}
                       <div className="flex gap-2">
