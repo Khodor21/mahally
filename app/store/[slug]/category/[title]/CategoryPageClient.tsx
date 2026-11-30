@@ -117,7 +117,6 @@ function FilterPanel({
   );
 }
 
-// --- Pagination ---
 function Pagination({
   currentPage,
   totalPages,
@@ -131,10 +130,33 @@ function Pagination({
   dir: "rtl" | "ltr";
 }) {
   if (totalPages <= 1) return null;
-  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+
+  const getPageNumbers = () => {
+    const delta = 1; // pages on each side of current
+    const pages: (number | "...")[] = [];
+
+    const rangeStart = Math.max(2, currentPage - delta);
+    const rangeEnd = Math.min(totalPages - 1, currentPage + delta);
+
+    pages.push(1);
+
+    if (rangeStart > 2) pages.push("...");
+
+    for (let i = rangeStart; i <= rangeEnd; i++) {
+      pages.push(i);
+    }
+
+    if (rangeEnd < totalPages - 1) pages.push("...");
+
+    if (totalPages > 1) pages.push(totalPages);
+
+    return pages;
+  };
+
+  const pages = getPageNumbers();
 
   return (
-    <div className="flex items-center justify-center gap-2 mt-12 mb-8">
+    <div className="flex items-center justify-center gap-1 mt-12 mb-8">
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
@@ -146,21 +168,32 @@ function Pagination({
           <ChevronLeft className="w-4 h-4" />
         )}
       </button>
+
       <div className="flex items-center gap-1">
-        {pages.map((page) => (
-          <button
-            key={page}
-            onClick={() => onPageChange(page)}
-            className={`w-10 h-10 rounded-lg text-sm font-medium transition-all ${
-              page === currentPage
-                ? "bg-brand-black text-white"
-                : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
-            }`}
-          >
-            {page}
-          </button>
-        ))}
+        {pages.map((page, idx) =>
+          page === "..." ? (
+            <span
+              key={`ellipsis-${idx}`}
+              className="w-10 h-10 flex items-center justify-center text-gray-400 text-sm select-none"
+            >
+              …
+            </span>
+          ) : (
+            <button
+              key={page}
+              onClick={() => onPageChange(page as number)}
+              className={`w-10 h-10 rounded-lg text-sm font-medium transition-all ${
+                page === currentPage
+                  ? "bg-brand-black text-white"
+                  : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
+              }`}
+            >
+              {page}
+            </button>
+          ),
+        )}
       </div>
+
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}

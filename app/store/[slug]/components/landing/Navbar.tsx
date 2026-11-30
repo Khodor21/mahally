@@ -323,9 +323,11 @@ export default function Navbar({
               </nav>
             )}
 
+            {/* Spacer - mobile only */}
+            <div className="flex-1 md:hidden" />
+
             {/* ── Action Icons (pushed to end) ── */}
-            <div className="flex items-center gap-3 sm:gap-4 ml-auto flex-shrink-0">
-              {/* Search */}
+            <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
               <button
                 onClick={() => setSearchOpen(true)}
                 className={`hidden md:flex transition-all duration-200 hover:scale-110 active:scale-95 ${
