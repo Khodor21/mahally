@@ -33,7 +33,13 @@ export default async function CategoryPage({
   const slug = params.slug;
   const categoryTitle = decodeURIComponent(params.title).trim();
   const lang = searchParams.lang === "en" ? "en" : "ar";
-
+  console.log("🔍 CategoryPage params:", {
+    slug,
+    categoryTitle,
+    lang,
+    rawParams: params,
+    rawSearchParams: searchParams,
+  });
   // fetch الـ store
   const { data: store } = await supabaseAdmin
     .from("stores")
