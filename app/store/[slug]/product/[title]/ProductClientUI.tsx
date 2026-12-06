@@ -161,7 +161,7 @@ export default function ProductClientUI({
       addedToFav: "تمت الإضافة للمفضلة",
       removedFromFav: "تم الإزالة من المفضلة",
       sale: "خصم",
-      outOfStock: "هذا الخيار غير متوفر حالياً",
+      outOfStock: "غير متوفر حالياً",
       preorder: product.preorder_label || "طلب مسبق",
     },
     en: {
@@ -188,7 +188,7 @@ export default function ProductClientUI({
       addedToFav: "Added to favorites",
       removedFromFav: "Removed from favorites",
       sale: "Sale",
-      outOfStock: "This option is currently out of stock",
+      outOfStock: "Out of stock",
       preorder: product.preorder_label || "طلب مسبق",
     },
   }[lang];
@@ -641,11 +641,28 @@ export default function ProductClientUI({
                     src={img}
                     alt={`${product.title} - image ${idx + 1}`}
                     fill
-                    className="object-contain object-center rounded"
+                    className={`object-contain object-center rounded ${
+                      activeStock < 1 && !canPreorder ? "grayscale" : ""
+                    }`}
                     priority={idx === 0}
                   />
                 </div>
               ))}
+
+              {activeStock < 1 && !canPreorder && (
+                <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+                  <p className="text-xs md:text-sm font-bold text-white bg-red-700 rounded-xs px-3 py-1 drop-shadow-md">
+                    {t.outOfStock}
+                  </p>
+                </div>
+              )}
+              {canPreorder && (
+                <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+                  <p className="text-xs md:text-sm font-bold text-white bg-amber-500 rounded-xs px-3 py-1 drop-shadow-md">
+                    {t.preorder}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
@@ -1133,7 +1150,7 @@ export default function ProductClientUI({
                   <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden h-8 w-28 bg-white">
                     <button
                       onClick={increment}
-                      disabled={quantity >= activeStock}
+                      disabled={!canPreorder && quantity >= activeStock}
                       className="w-8 h-full flex items-center justify-center hover:bg-gray-50 text-gray-600 disabled:opacity-50"
                     >
                       <Plus className="w-3 h-3" />
@@ -1206,14 +1223,20 @@ export default function ProductClientUI({
                 <button
                   onClick={handleAddToCart}
                   disabled={isActionDisabled}
-                  className={`flex items-center justify-center gap-2 py-2 rounded-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                    canPreorder
-                      ? "bg-[#b35000] text-white hover:bg-brand-primary"
-                      : "bg-brand-primary text-white hover:bg-[rgb(244_242_245)] hover:text-brand-primary hover:border hover:border-brand-primary"
+                  className={`flex items-center justify-center gap-2 py-2 rounded-sm font-medium transition-colors disabled:cursor-not-allowed ${
+                    activeStock < 1 && !canPreorder
+                      ? "bg-gray-100 text-gray-400 border border-gray-300"
+                      : canPreorder
+                        ? "bg-[#b35000] text-white hover:bg-brand-primary"
+                        : "bg-brand-primary text-white hover:bg-[rgb(244_242_245)] hover:text-brand-primary hover:border hover:border-brand-primary"
                   }`}
                 >
                   <ShoppingBag className="w-5 h-5" />
-                  {canPreorder ? t.preorder : t.addToCart}
+                  {activeStock < 1 && !canPreorder
+                    ? t.outOfStock
+                    : canPreorder
+                      ? t.preorder
+                      : t.addToCart}
                 </button>
                 <button
                   onClick={handleBuyNow}
@@ -1380,7 +1403,7 @@ export default function ProductClientUI({
           <div className="flex items-center w-full border border-gray-200 rounded-sm overflow-hidden h-10 bg-white">
             <button
               onClick={increment}
-              disabled={quantity >= activeStock}
+              disabled={!canPreorder && quantity >= activeStock}
               className="w-16 h-full flex items-center justify-center hover:bg-gray-50 text-gray-900 disabled:opacity-50 transition-colors"
             >
               <Plus className="w-5 h-5" />

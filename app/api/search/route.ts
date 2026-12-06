@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
       .eq("store_id", storeId)
       .eq("is_active", true)
       .ilike("title_normalized", `%${normalizedQ}%`)
-      .limit(15);
+      .limit(25);
 
     if (error) {
       console.error("Database error:", error);
